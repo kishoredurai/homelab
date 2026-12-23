@@ -1,0 +1,8 @@
+name: home-assistant
+namespace: home-assistant
+clusterResources: false
+extraManifests: false
+chart:
+  repoURL: http://pajikos.github.io/home-assistant-helm-chart
+  name: home-assistant
+  version: 0.3.98

@@ -1,0 +1,9 @@
+# Needed for device auto-discovery (mDNS, SSDP, HomeKit, Matter)
+hostNetwork: true
+dnsPolicy: ClusterFirstWithHostNet
+
+persistence:
+  enabled: true
+  size: 5Gi
+
+# TODO: USB dongle passthrough (Zigbee/Z-Wave) once hardware is known

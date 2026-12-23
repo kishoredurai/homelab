@@ -1,0 +1,10 @@
+# App name; also used as the AppProject name
+name: ""
+# Namespace the app deploys into
+namespace: ""
+# Allow the app to create cluster-scoped resources (CRDs, ClusterRoles...)
+clusterResources: false
+# Repos the app may pull from (upstream chart repo + this git repo)
+sourceRepos: []
+# Extra labels for the namespace
+namespaceLabels: {}

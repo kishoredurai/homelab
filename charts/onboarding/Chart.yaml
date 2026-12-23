@@ -1,0 +1,5 @@
+apiVersion: v2
+name: onboarding
+description: Onboards an app - creates its Namespace and Argo CD AppProject
+type: application
+version: 0.1.0

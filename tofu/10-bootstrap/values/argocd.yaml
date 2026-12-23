@@ -1,0 +1,7 @@
+configs:
+  params:
+    # TLS is terminated at Traefik once ingress is set up
+    server.insecure: true
+
+dex:
+  enabled: false

@@ -1,0 +1,8 @@
+name: vaultwarden
+namespace: vaultwarden
+clusterResources: false
+extraManifests: false
+chart:
+  repoURL: https://guerzon.github.io/vaultwarden
+  name: vaultwarden
+  version: 0.46.5

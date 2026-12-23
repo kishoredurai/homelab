@@ -1,0 +1,8 @@
+name: jellyfin
+namespace: jellyfin
+clusterResources: false
+extraManifests: false
+chart:
+  repoURL: https://jellyfin.github.io/jellyfin-helm
+  name: jellyfin
+  version: 3.7.0

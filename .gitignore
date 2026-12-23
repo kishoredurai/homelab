@@ -1,0 +1,13 @@
+# OpenTofu
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+
+# Kubeconfig / secrets
+kubeconfig*
+*.kubeconfig
+*.key
+.env

@@ -1,0 +1,19 @@
+# Project for platform-level apps (onboarding of namespaces + per-app AppProjects)
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+spec:
+  description: Platform resources managed by the onboarding ApplicationSet
+  sourceRepos:
+    - https://github.com/KishoreD27/homelab.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: "*"
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"
