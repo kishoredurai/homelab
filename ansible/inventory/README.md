@@ -1,22 +1,16 @@
 # inventory
 
-Values for Ansible. Both files are gitignored. The SSH (and sudo) password comes from `SSH_PASSWORD` in `.env`.
+`hosts.yaml` (committed) reads the server's address, user and password from `.env`:
 
-`hosts.yml`:
-
-```yaml
-all:
-  children:
-    homelab:
-      hosts:
-        homelab-server:
-          ansible_host: 192.168.1.50   # DHCP reservation on the router
-          ansible_user: <user>
-          ansible_password: "{{ lookup('ansible.builtin.env', 'SSH_PASSWORD') }}"
-          ansible_become_password: "{{ lookup('ansible.builtin.env', 'SSH_PASSWORD') }}"
+```bash
+SSH_HOST=192.168.1.50   # DHCP reservation on the router
+SSH_USER=<user>
+SSH_PASSWORD=<password>
 ```
 
-`group_vars/homelab.yml` (all optional):
+The Makefile exports `.env`; when running `ansible-playbook` directly, export these first.
+
+`group_vars/homelab.yml` (gitignored, all optional):
 
 ```yaml
 base_reboot_if_required: false

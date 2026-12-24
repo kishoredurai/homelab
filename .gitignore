@@ -13,7 +13,6 @@ kubeconfig*
 .env
 
 # Ansible values and caches
-ansible/inventory/hosts.yml
 ansible/inventory/group_vars/homelab.yml
 ansible/.collections/
 *.retry

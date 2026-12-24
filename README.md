@@ -10,7 +10,7 @@ homelab/
 ├── .env                             # env vars the Makefile loads (gitignored)
 ├── ansible/                         # 1. host config
 │   ├── site.yml
-│   ├── inventory/                   #    values: hosts.yml + group_vars/homelab.yml
+│   ├── inventory/                   #    hosts.yaml (reads .env) + group_vars/homelab.yml
 │   └── roles/
 │       ├── access/                  #    passwordless sudo (for OpenTofu)
 │       ├── preflight/               #    gateway, DNS and HTTPS checks (read-only)
@@ -149,7 +149,7 @@ Values files are gitignored (including `*.example`). Each folder's README shows 
 | File | README |
 |---|---|
 | `.env` | below |
-| `ansible/inventory/hosts.yml`, `group_vars/homelab.yml` | [ansible/inventory](ansible/inventory/) |
+| `ansible/inventory/group_vars/homelab.yml` (optional) | [ansible/inventory](ansible/inventory/) |
 | `infrastructure/k3s/terraform.tfvars` | [infrastructure/k3s](infrastructure/k3s/) |
 | `infrastructure/argocd/terraform.tfvars` | [infrastructure/argocd](infrastructure/argocd/) |
 | `infrastructure/auth/terraform.tfvars` | [infrastructure/auth](infrastructure/auth/) |
@@ -157,6 +157,8 @@ Values files are gitignored (including `*.example`). Each folder's README shows 
 `.env`:
 
 ```bash
+SSH_HOST=192.168.1.50          # server IP (DHCP reservation)
+SSH_USER=<server user>
 SSH_PASSWORD=<server SSH password>
 BWS_ACCESS_TOKEN=<Bitwarden Secrets Manager machine account token>
 ```
@@ -172,7 +174,7 @@ make apply            # host (Ansible) -> k3s -> argocd -> auth
 | `make apply-argocd` | namespace, Argo CD with admin password from Bitwarden, root app | `infrastructure/argocd/terraform.tfvars` |
 | `make apply-auth` | Bitwarden secrets into the cluster | `infrastructure/auth/terraform.tfvars` |
 
-**Fixed IP:** add a DHCP reservation for the server on the router, and use that address for `ansible_host` and `server_ip`. Ansible's preflight role prints the server's current address, gateway and DNS, and fails early if the gateway, DNS or HTTPS to the package/k3s hosts doesn't work.
+**Fixed IP:** add a DHCP reservation for the server on the router, and set it as `SSH_HOST` in `.env`; Ansible (`hosts.yaml`) and the k3s stack both read it. Ansible's preflight role prints the server's current address, gateway and DNS, and fails early if the gateway, DNS or HTTPS to the package/k3s hosts doesn't work.
 
 **Updates:** `make host` runs a full `apt dist-upgrade`; between runs, unattended-upgrades installs security updates. If an update needs a reboot, Ansible says so; set `base_reboot_if_required: true` to reboot automatically.
 

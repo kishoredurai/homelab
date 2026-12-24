@@ -19,9 +19,9 @@ make apply-k3s
 
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
-| server\_ip | LAN IP of the server (fixed with a DHCP reservation) | `string` | n/a | yes |
+| server\_ip | LAN IP of the server. Set via SSH\_HOST in .env. | `string` | n/a | yes |
 | ssh\_password | SSH password for ssh\_user. Set via SSH\_PASSWORD in .env. | `string` | n/a | yes |
-| ssh\_user | SSH user with passwordless sudo | `string` | n/a | yes |
+| ssh\_user | SSH user (passwordless sudo). Set via SSH\_USER in .env. | `string` | n/a | yes |
 | extra\_tls\_sans | Extra API server SANs (hostnames/IPs kubectl may use) | `list(string)` | `[]` | no |
 | k3s\_version | k3s release, see https://github.com/k3s-io/k3s/releases | `string` | `"v1.37.4+k3s1"` | no |
 | kubeconfig\_path | Where to write the kubeconfig on this machine | `string` | `"~/.kube/homelab.yaml"` | no |

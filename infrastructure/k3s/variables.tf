@@ -1,10 +1,10 @@
 variable "server_ip" {
-  description = "LAN IP of the server (fixed with a DHCP reservation)"
+  description = "LAN IP of the server. Set via SSH_HOST in .env."
   type        = string
 }
 
 variable "ssh_user" {
-  description = "SSH user with passwordless sudo"
+  description = "SSH user (passwordless sudo). Set via SSH_USER in .env."
   type        = string
 }
 

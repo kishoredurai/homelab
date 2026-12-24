@@ -2,6 +2,8 @@ SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
 -include .env
+TF_VAR_server_ip    := $(SSH_HOST)
+TF_VAR_ssh_user     := $(SSH_USER)
 TF_VAR_ssh_password := $(SSH_PASSWORD)
 export
 
@@ -18,7 +20,7 @@ help: ## Show targets
 	@grep -hE '^[a-zA-Z_%-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
 
 check-env:
-	@test -n "$${SSH_PASSWORD:-}" || { echo "SSH_PASSWORD not set in .env"; exit 1; }
+	@for v in SSH_HOST SSH_USER SSH_PASSWORD; do test -n "$${!v:-}" || { echo "$$v not set in .env"; exit 1; }; done
 	@gcloud auth application-default print-access-token >/dev/null 2>&1 || test -n "$${GOOGLE_APPLICATION_CREDENTIALS:-}" \
 		|| { echo "No GCP credentials: run 'gcloud auth application-default login'"; exit 1; }
 
