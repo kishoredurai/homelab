@@ -1,2 +1,8 @@
 crds:
   enabled: true
+
+# Keep the leader election lease in cert-manager's own namespace (the
+# AppProject only allows that one); the chart defaults to kube-system
+global:
+  leaderElection:
+    namespace: cert-manager
