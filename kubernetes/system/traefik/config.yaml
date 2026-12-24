@@ -1,0 +1,8 @@
+name: traefik
+namespace: traefik
+clusterResources: true
+extraManifests: false
+chart:
+  repoURL: https://traefik.github.io/charts
+  name: traefik
+  version: 43.3.1

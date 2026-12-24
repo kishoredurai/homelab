@@ -1,0 +1,8 @@
+tailscale_hostname: "{{ inventory_hostname }}"
+tailscale_tags:
+  - tag:homelab
+tailscale_advertise_routes: []
+# Keep the host's (and k3s's) DNS untouched
+tailscale_accept_dns: false
+# Bitwarden login item: password = Tailscale OAuth client secret (tskey-client-...)
+tailscale_oauth_bitwarden_item: homelab/tailscale-oauth

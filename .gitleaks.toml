@@ -1,0 +1,38 @@
+# gitleaks config: default rules + homelab-specific ones
+# https://github.com/gitleaks/gitleaks#configuration
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "kubeconfig-credentials"
+description = "Kubeconfig client key / token / CA data"
+regex = '''(?i)(client-key-data|client-certificate-data|token):\s*[A-Za-z0-9+/=._-]{20,}'''
+keywords = ["client-key-data", "client-certificate-data", "token"]
+
+[[rules]]
+id = "bitwarden-credentials"
+description = "Bitwarden API credentials or master password in env/config"
+regex = '''(?i)\b(BW_PASSWORD|BW_CLIENTSECRET|BW_SESSION|BWS_ACCESS_TOKEN)\s*[=:]\s*['"]?[^\s'"$<]{8,}'''
+keywords = ["bw_password", "bw_clientsecret", "bw_session", "bws_access_token"]
+
+[[rules]]
+id = "tofu-state-passphrase"
+description = "OpenTofu state encryption passphrase"
+regex = '''(?i)\bTF_VAR_state_passphrase\s*[=:]\s*['"]?[^\s'"$<]{8,}'''
+keywords = ["tf_var_state_passphrase"]
+
+[[rules]]
+id = "tailscale-key"
+description = "Tailscale auth key, API key or OAuth client secret"
+regex = '''\btskey-(auth|api|client|scim|webhook)-[A-Za-z0-9]{6,}-[A-Za-z0-9]{16,}\b'''
+keywords = ["tskey-"]
+
+[[allowlists]]
+description = "Placeholders in docs and examples"
+regexTarget = "line"
+regexes = [
+  '''<[^>]+>''',
+  '''dummy-passphrase''',
+  '''validate-only-passphrase''',
+]

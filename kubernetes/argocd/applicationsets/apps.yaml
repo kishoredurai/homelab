@@ -1,0 +1,58 @@
+# One Application per <group>/<app>/config.yaml.
+# Source 1: upstream Helm chart, values from <group>/<app>/values.yaml
+# Source 2: this repo (provides $values)
+# Source 3: <group>/<app>/manifests (only when extraManifests: true)
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: apps
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/KishoreD27/homelab.git
+        revision: HEAD
+        files:
+          - path: kubernetes/system/*/config.yaml
+          - path: kubernetes/apps/*/config.yaml
+  template:
+    metadata:
+      name: '{{ .name }}'
+    spec:
+      # AppProject is created by the onboarding ApplicationSet
+      project: '{{ .name }}'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{ .namespace }}'
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - ServerSideApply=true
+        retry:
+          limit: 10
+          backoff:
+            duration: 30s
+            factor: 2
+            maxDuration: 10m
+  templatePatch: |
+    spec:
+      sources:
+        - repoURL: '{{ .chart.repoURL }}'
+          chart: '{{ .chart.name }}'
+          targetRevision: '{{ .chart.version }}'
+          helm:
+            releaseName: '{{ .name }}'
+            valueFiles:
+              - '$values/{{ .path.path }}/values.yaml'
+        - repoURL: https://github.com/KishoreD27/homelab.git
+          targetRevision: HEAD
+          ref: values
+      {{- if .extraManifests }}
+        - repoURL: https://github.com/KishoreD27/homelab.git
+          targetRevision: HEAD
+          path: '{{ .path.path }}/manifests'
+      {{- end }}

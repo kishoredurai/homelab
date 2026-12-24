@@ -1,0 +1,25 @@
+# Needed for device auto-discovery (mDNS, SSDP, HomeKit, Matter)
+hostNetwork: true
+dnsPolicy: ClusterFirstWithHostNet
+
+ingress:
+  enabled: true
+  className: traefik
+  hosts:
+    - host: ha.home.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+
+# Lets Home Assistant accept requests proxied by Traefik
+configuration:
+  enabled: true
+  trusted_proxies:
+    - 10.42.0.0/16 # k3s pod network (Traefik)
+    - 127.0.0.0/8
+
+persistence:
+  enabled: true
+  size: 5Gi
+
+# TODO: USB dongle passthrough (Zigbee/Z-Wave) once hardware is known

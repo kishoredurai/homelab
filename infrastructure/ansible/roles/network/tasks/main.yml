@@ -1,0 +1,57 @@
+- name: Check required network settings
+  ansible.builtin.assert:
+    that:
+      - network_static_ip | length > 0
+      - network_gateway | length > 0
+    fail_msg: Set network_static_ip and network_gateway in inventory/group_vars/homelab.yml
+
+- name: Pick the interface
+  ansible.builtin.set_fact:
+    network_netplan_interface: "{{ network_interface if network_interface | length > 0 else ansible_default_ipv4.interface }}"
+
+# Otherwise cloud-init can rewrite netplan on boot
+- name: Stop cloud-init from managing the network
+  ansible.builtin.copy:
+    dest: /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
+    content: "network: {config: disabled}\n"
+    mode: "0644"
+  when: "'/etc/cloud' is directory"
+
+- name: Write static IP config
+  ansible.builtin.template:
+    src: netplan.yaml.j2
+    dest: "{{ network_netplan_file }}"
+    mode: "0600"
+  register: network_netplan_config
+
+# Not handlers on purpose: these must run now, in order, and reconnect on the
+# new IP before the next role runs.
+- name: Apply the static IP # noqa: no-handler
+  when: network_netplan_config is changed
+  block:
+    - name: Validate netplan config
+      ansible.builtin.command: netplan generate
+      changed_when: false
+
+    # Applying may move the server to a new IP and drop this SSH session,
+    # so run it in the background and reconnect on the static IP.
+    - name: Apply netplan
+      ansible.builtin.shell: sleep 2 && netplan apply
+      async: 60
+      poll: 0
+      changed_when: true
+
+    - name: Reconnect on the static IP
+      ansible.builtin.set_fact:
+        network_previous_host: "{{ ansible_host }}"
+        ansible_host: "{{ network_static_ip }}"
+
+    - name: Wait for the server on the static IP
+      ansible.builtin.wait_for_connection:
+        delay: 10
+        timeout: 120
+
+    - name: Remind to update the inventory
+      ansible.builtin.debug:
+        msg: "Server is now on {{ network_static_ip }}. Set ansible_host: {{ network_static_ip }} in inventory/hosts.yml."
+      when: network_previous_host != network_static_ip

@@ -1,0 +1,29 @@
+# Files excluded from the GitOps source artifact (gitignore syntax).
+# Read by Flux's source-controller; Argo CD ignores this file and only reads
+# the paths its Applications point at (kubernetes/...).
+# Only kubernetes/ is meant to be synced to the cluster.
+
+# OpenTofu
+infrastructure/
+*.tf
+*.tfvars
+*.tfvars.example
+*.tfstate*
+.terraform/
+.terraform.lock.hcl
+
+# Repo tooling and docs
+.github/
+.gitleaks.toml
+.pre-commit-config.yaml
+.cursorignore
+Makefile
+*.md
+LICENSE
+
+# Local env / secrets
+.env
+.env.*
+.bitwarden/
+kubeconfig*
+*.kubeconfig

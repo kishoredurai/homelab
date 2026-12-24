@@ -1,0 +1,10 @@
+terraform {
+  required_providers {
+    external = {
+      source = "hashicorp/external"
+    }
+    local = {
+      source = "hashicorp/local"
+    }
+  }
+}

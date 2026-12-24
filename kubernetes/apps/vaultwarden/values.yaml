@@ -1,0 +1,26 @@
+domain: "https://vault.home.example.com"
+
+# Create your account first, then set to false
+signupsAllowed: true
+invitationsAllowed: false
+
+# Created by infrastructure/auth from Bitwarden item "homelab/vaultwarden-admin"
+adminToken:
+  existingSecret: vaultwarden-admin
+  existingSecretKey: ADMIN_TOKEN
+
+storage:
+  data:
+    name: vaultwarden-data
+    size: 5Gi
+    path: /data
+    keepPvc: true
+    accessMode: ReadWriteOnce
+
+# TLS is terminated by Traefik's default certificate on the websecure entrypoint
+ingress:
+  enabled: true
+  class: traefik
+  nginxIngressAnnotations: false
+  hostname: vault.home.example.com
+  tls: false

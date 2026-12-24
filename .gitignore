@@ -7,7 +7,14 @@
 crash.log
 
 # Kubeconfig / secrets
+.bitwarden/
 kubeconfig*
 *.kubeconfig
 *.key
 .env
+
+# Ansible values and caches
+infrastructure/ansible/inventory/hosts.yml
+infrastructure/ansible/inventory/group_vars/homelab.yml
+infrastructure/ansible/.collections/
+*.retry

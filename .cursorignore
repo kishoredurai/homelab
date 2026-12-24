@@ -1,0 +1,28 @@
+# Keep secrets and generated files out of Cursor's AI context and indexing
+# (gitignore syntax).
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+*.tfvars
+!*.tfvars.example
+kubeconfig*
+*.kubeconfig
+*.key
+*.pem
+.bitwarden/
+
+# OpenTofu state, plans and caches
+*.tfstate
+*.tfstate.*
+*.tfplan
+.terraform/
+crash.log
+
+# Helm / chart caches
+charts/*.tgz
+**/charts/*/charts/
+
+# Ansible collections cache
+infrastructure/ansible/.collections/

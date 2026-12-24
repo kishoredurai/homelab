@@ -1,0 +1,40 @@
+# Single entry point for the LAN: Traefik binds 80/443 directly on the server IP.
+# k3s's ServiceLB is disabled, so no LoadBalancer Service is used.
+
+# DaemonSet + hostPort: one pod on the node owning ports 80/443
+deployment:
+  kind: DaemonSet
+
+# A new pod can't bind the host ports while the old one holds them
+updateStrategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxUnavailable: 1
+    maxSurge: 0
+
+service:
+  spec:
+    type: ClusterIP
+
+ports:
+  web:
+    hostPort: 80
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+          permanent: true
+  websecure:
+    hostPort: 443
+
+ingressClass:
+  enabled: true
+  isDefaultClass: true
+
+# Dashboard on https://traefik.home.example.com (LAN only)
+ingressRoute:
+  dashboard:
+    enabled: true
+    matchRule: Host(`traefik.home.example.com`)
+    entryPoints: ["websecure"]
