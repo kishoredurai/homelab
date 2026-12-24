@@ -29,6 +29,8 @@ spec:
           values: |
             name: {{ .name }}
             namespace: {{ .namespace }}
+            createNamespace: {{ .createNamespace }}
+            extraNamespaces: {{ .extraNamespaces | toJson }}
             clusterResources: {{ .clusterResources }}
             sourceRepos:
               - {{ .chart.repoURL }}

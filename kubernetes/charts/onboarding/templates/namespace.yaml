@@ -1,3 +1,4 @@
+{{- if .Values.createNamespace }}
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -10,3 +11,4 @@ metadata:
   annotations:
     # Keep the namespace (and its data) if the app is removed from git
     argocd.argoproj.io/sync-options: Delete=false
+{{- end }}

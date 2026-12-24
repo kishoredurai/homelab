@@ -6,3 +6,7 @@ crds:
 global:
   leaderElection:
     namespace: cert-manager
+
+# Check DNS-01 TXT records through public resolvers rather than the LAN's
+dns01RecursiveNameservers: "1.1.1.1:53,8.8.8.8:53"
+dns01RecursiveNameserversOnly: true

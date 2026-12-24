@@ -72,31 +72,31 @@ k3s's built-in Traefik and ServiceLB are disabled. Traefik is deployed by Argo C
 ## Accessing services from your network
 
 ```
-laptop/phone ──DNS──► *.home.example.com = 192.168.1.50 (server)
+laptop/phone ──DNS──► *.home.kshlab.xyz = 192.168.1.34 (server)
              ──HTTPS─► Traefik :443 on the server ──► Ingress by hostname ──► app
                        Traefik :80 redirects to :443
 ```
 
 | Service | URL |
 |---|---|
-| Argo CD | https://argocd.home.example.com |
-| Traefik dashboard | https://traefik.home.example.com/dashboard/ |
-| Vaultwarden | https://vault.home.example.com |
-| Home Assistant | https://ha.home.example.com |
-| Jellyfin | https://jellyfin.home.example.com |
+| Argo CD | https://argocd.home.kshlab.xyz |
+| Traefik dashboard | https://traefik.home.kshlab.xyz/dashboard/ |
+| Vaultwarden | https://vault.home.kshlab.xyz |
+| Home Assistant | https://ha.home.kshlab.xyz |
+| Jellyfin | https://jellyfin.home.kshlab.xyz |
 
-Replace `home.example.com` with your domain in `infrastructure/k3s/terraform.tfvars` (`domain`) and in the app `values.yaml` files.
+Replace `home.kshlab.xyz` with your domain in `infrastructure/k3s/terraform.tfvars` (`domain`) and in the app `values.yaml` files.
 
 **1. Make the names resolve to the server.** Pick one:
 
 | Option | How | Notes |
 |---|---|---|
-| Wildcard DNS record (recommended) | At your DNS provider: `A  *.home.example.com  192.168.1.50` | Works on every device with no setup; also allows real Let's Encrypt certs. Some routers block public names that resolve to private IPs ("DNS rebinding protection"); allow-list the domain if so. |
+| Wildcard DNS record (recommended) | At your DNS provider: `A  *.home.kshlab.xyz  192.168.1.50` | Works on every device with no setup; also allows real Let's Encrypt certs. Some routers block public names that resolve to private IPs ("DNS rebinding protection"); allow-list the domain if so. |
 | Router local DNS | Add host entries or a wildcard in the router's DNS settings | Depends on router support |
-| `/etc/hosts` per device | `192.168.1.50 argocd.home.example.com vault.home.example.com ...` | Quick test only; no wildcards, phones are awkward |
-| AdGuard Home (later) | DNS rewrite `*.home.example.com → 192.168.1.50` | Once AdGuard is the LAN DNS server |
+| `/etc/hosts` per device | `192.168.1.50 argocd.home.kshlab.xyz vault.home.kshlab.xyz ...` | Quick test only; no wildcards, phones are awkward |
+| AdGuard Home (later) | DNS rewrite `*.home.kshlab.xyz → 192.168.1.50` | Once AdGuard is the LAN DNS server |
 
-**2. TLS.** Traefik terminates HTTPS for every app with its default certificate. Until cert-manager is set up, that's Traefik's self-signed cert and browsers will warn. Vaultwarden needs a trusted HTTPS cert to work properly. Next step: a cert-manager wildcard cert for `*.home.example.com` (Let's Encrypt DNS-01), set as Traefik's default, so every app gets a valid cert with no per-app config.
+**2. TLS.** Traefik serves a Let's Encrypt wildcard certificate for `*.home.kshlab.xyz` (cert-manager, DNS-01 via the Porkbun API) for every app, so no app needs its own TLS config and phones and the Bitwarden app trust it.
 
 **3. Firewall.** Ansible enables ufw: incoming traffic is denied except:
 
@@ -110,7 +110,7 @@ Replace `home.example.com` with your domain in `infrastructure/k3s/terraform.tfv
 
 The router doesn't forward any of these from the internet, so "any" means LAN in practice. Add ports for later apps with `firewall_extra_rules` in `ansible/inventory/group_vars/homelab.yml`.
 
-Adding a new app's hostname: enable the chart's Ingress with `ingressClassName: traefik` and host `<app>.home.example.com`, no TLS block needed.
+Adding a new app's hostname: enable the chart's Ingress with `ingressClassName: traefik` and host `<app>.home.kshlab.xyz`, no TLS block needed.
 
 ### Remote access
 
@@ -191,7 +191,7 @@ The secrets wait for their namespaces (`kubectl wait --for=create`, 15 min timeo
 | `make docs` | regenerate inputs/outputs tables in OpenTofu READMEs (terraform-docs) |
 | `make scan` | gitleaks over history and working tree |
 
-Argo CD UI: https://argocd.home.example.com (admin / Bitwarden secret `argocd-admin-password`). Before DNS and Traefik are up:
+Argo CD UI: https://argocd.home.kshlab.xyz (admin / Bitwarden secret `argocd-admin-password`). Before DNS and Traefik are up:
 
 ```bash
 kubectl -n argocd port-forward svc/argocd-server 8080:80   # http://localhost:8080
@@ -212,6 +212,8 @@ All in the Secrets Manager project `homelab`, referenced by secret ID:
    ```yaml
    name: <name>
    namespace: <name>
+   createNamespace: true     # false if another app owns the namespace
+   extraNamespaces: []       # other namespaces the chart writes to
    clusterResources: false   # true if the chart creates CRDs/ClusterRoles
    extraManifests: false     # true to also sync ./manifests/
    chart:
@@ -230,7 +232,8 @@ On first sync the app may briefly show "project not found" until its AppProject 
 | App | Group | Status |
 |---|---|---|
 | traefik | system | entry point on 80/443 (hostPort); dashboard at `traefik.<domain>` |
-| cert-manager | system | ClusterIssuer + wildcard cert pending (needs domain + DNS provider) |
+| cert-manager | system | Let's Encrypt via Porkbun DNS-01 |
+| cert-manager-webhook-porkbun | system | DNS-01 solver + ClusterIssuers `letsencrypt`, `letsencrypt-staging` |
 | vaultwarden | apps | admin token from Bitwarden; `vault.<domain>`, needs trusted cert |
 | home-assistant | apps | `ha.<domain>`; hostNetwork on; USB dongle passthrough pending |
 | jellyfin | apps | `jellyfin.<domain>`; media on PVC until the HDD is added; Quick Sync pending |
@@ -249,8 +252,6 @@ Mark a false positive with a trailing `# gitleaks:allow` comment.
 ## TODO
 
 - [ ] Create the remote git repo; replace `https://github.com/kishoredurai/homelab.git` if different
-- [ ] Choose a domain, replace `home.example.com`, add wildcard DNS record to the server IP
-- [ ] cert-manager ClusterIssuer (DNS-01, token via Bitwarden) + wildcard cert as Traefik default
 - [ ] Protect the Traefik dashboard (basic auth middleware)
 - [ ] Home Assistant device integrations (Zigbee/Z-Wave/Matter)
 - [ ] Mount 1 TB HDD at `/mnt/media` (`base_media_disk_uuid` in Ansible group_vars) and switch Jellyfin media to hostPath

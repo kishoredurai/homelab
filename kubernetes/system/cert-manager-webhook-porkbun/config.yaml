@@ -1,0 +1,10 @@
+name: cert-manager-webhook-porkbun
+namespace: cert-manager
+createNamespace: false
+extraNamespaces: [kube-system]
+clusterResources: true
+extraManifests: true
+chart:
+  repoURL: https://porkbun.octabits.io
+  name: cert-manager-webhook-porkbun
+  version: 2.0.12

@@ -1,5 +1,7 @@
 name: vaultwarden
 namespace: vaultwarden
+createNamespace: true
+extraNamespaces: []
 clusterResources: false
 extraManifests: false
 chart:

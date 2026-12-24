@@ -28,9 +28,15 @@ ingressClass:
   enabled: true
   isDefaultClass: true
 
-# Dashboard on https://traefik.home.example.com (LAN only)
+# Dashboard on https://traefik.home.kshlab.xyz (LAN only)
 ingressRoute:
   dashboard:
     enabled: true
-    matchRule: Host(`traefik.home.example.com`)
+    matchRule: Host(`traefik.home.kshlab.xyz`)
     entryPoints: ["websecure"]
+
+# Wildcard certificate from manifests/wildcard-certificate.yaml, served for every host
+tlsStore:
+  default:
+    defaultCertificate:
+      secretName: wildcard-home-kshlab-xyz-tls

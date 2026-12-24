@@ -6,7 +6,7 @@ ingress:
   enabled: true
   className: traefik
   hosts:
-    - host: ha.home.example.com
+    - host: ha.home.kshlab.xyz
       paths:
         - path: /
           pathType: Prefix

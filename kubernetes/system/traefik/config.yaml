@@ -1,7 +1,9 @@
 name: traefik
 namespace: traefik
+createNamespace: true
+extraNamespaces: []
 clusterResources: true
-extraManifests: false
+extraManifests: true
 chart:
   repoURL: https://traefik.github.io/charts
   name: traefik

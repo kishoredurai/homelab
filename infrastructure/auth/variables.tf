@@ -1,10 +1,11 @@
 variable "bitwarden_project" {
   description = "Name of the Bitwarden Secrets Manager project holding the secrets"
   type        = string
+  default     = "homelab"
 }
 
 variable "app_secrets" {
-  description = "Kubernetes Secrets, keyed by Secret name"
+  description = "Extra Kubernetes Secrets (on top of the built-in Porkbun credentials), keyed by Secret name"
   type = map(object({
     namespace = string
     data      = map(string) # Kubernetes key => Secrets Manager secret ID

@@ -2,6 +2,8 @@
 
 Creates Kubernetes Secrets from Bitwarden Secrets Manager (via `modules/bitwarden`, by secret ID). Each Secret waits for its namespace (created by Argo CD).
 
+Built in: `porkbun-api-credentials` in `cert-manager` (Porkbun API key + secret key, IDs in `main.tf`). Extra secrets come from `app_secrets`:
+
 ```hcl
 app_secrets = {
   vaultwarden-admin = {
@@ -34,8 +36,8 @@ make apply-auth
 
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
-| bitwarden\_project | Name of the Bitwarden Secrets Manager project holding the secrets | `string` | n/a | yes |
-| app\_secrets | Kubernetes Secrets, keyed by Secret name | <pre>map(object({<br/>    namespace = string<br/>    data      = map(string) # Kubernetes key => Secrets Manager secret ID<br/>  }))</pre> | `{}` | no |
+| app\_secrets | Extra Kubernetes Secrets (on top of the built-in Porkbun credentials), keyed by Secret name | <pre>map(object({<br/>    namespace = string<br/>    data      = map(string) # Kubernetes key => Secrets Manager secret ID<br/>  }))</pre> | `{}` | no |
+| bitwarden\_project | Name of the Bitwarden Secrets Manager project holding the secrets | `string` | `"homelab"` | no |
 
 ## Outputs
 

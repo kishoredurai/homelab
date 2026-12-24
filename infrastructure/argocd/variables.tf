@@ -1,7 +1,7 @@
 variable "domain" {
   description = "Base domain; Argo CD is served at argocd.<domain>"
   type        = string
-  default     = "kshlab.net"
+  default     = "home.kshlab.xyz"
 }
 
 variable "gitops_repo_url" {

@@ -1,5 +1,7 @@
 name: jellyfin
 namespace: jellyfin
+createNamespace: true
+extraNamespaces: []
 clusterResources: false
 extraManifests: false
 chart:

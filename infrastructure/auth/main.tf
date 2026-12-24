@@ -1,8 +1,21 @@
+locals {
+  # Kubernetes Secret name => namespace + (key => Bitwarden secret ID)
+  secrets = merge({
+    porkbun-api-credentials = {
+      namespace = "cert-manager"
+      data = {
+        api-key    = "1fab3bde-5240-4094-a59f-b52a013d8e40" # gitleaks:allow (Bitwarden secret ID)
+        secret-key = "74fa7fa6-f2eb-4c6e-8144-b52a013dad25" # gitleaks:allow (Bitwarden secret ID)
+      }
+    }
+  }, var.app_secrets)
+}
+
 module "bitwarden" {
   source = "../modules/bitwarden"
 
   project    = var.bitwarden_project
-  secret_ids = toset(flatten([for s in var.app_secrets : values(s.data)]))
+  secret_ids = toset(flatten([for s in local.secrets : values(s.data)]))
 }
 
 resource "local_sensitive_file" "kubeconfig" {
@@ -13,7 +26,7 @@ resource "local_sensitive_file" "kubeconfig" {
 
 # Namespaces are created by Argo CD's onboarding apps, not OpenTofu
 resource "terraform_data" "namespace" {
-  for_each = toset([for s in var.app_secrets : s.namespace])
+  for_each = toset([for s in local.secrets : s.namespace])
 
   triggers_replace = [each.key]
 
@@ -23,7 +36,7 @@ resource "terraform_data" "namespace" {
 }
 
 resource "kubernetes_secret_v1" "this" {
-  for_each = var.app_secrets
+  for_each = local.secrets
 
   metadata {
     name      = each.key

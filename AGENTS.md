@@ -39,10 +39,10 @@ Each app folder has `config.yaml` (name, namespace, chart, `clusterResources`, `
 - Firewall: open only what's needed. A new port goes in `firewall_rules` (role default) or `firewall_extra_rules` (group_vars), scoped to the LAN unless it must be public. Never remove the SSH rule.
 - Namespaces belong to Argo CD's onboarding chart. Don't create them in OpenTofu.
 - cert-manager and apps are deployed by Argo CD from `kubernetes/`, not by OpenTofu. k3s's built-in Traefik and ServiceLB are disabled; Traefik (Argo CD, hostPort 80/443) is the only entry point. Don't add LoadBalancer Services, MetalLB or another ingress controller without asking.
-- Expose apps with an Ingress (`ingressClassName: traefik`, host `<app>.<domain>`); TLS comes from Traefik's default cert, so no per-app TLS block.
+- Expose apps with an Ingress (`ingressClassName: traefik`, host `<app>.<domain>`); TLS comes from Traefik's default cert (Let's Encrypt wildcard `*.home.kshlab.xyz` via cert-manager + Porkbun DNS-01), so no per-app TLS block.
 - **Pin versions** (Helm charts, k3s, providers). Check the upstream source for the current version instead of guessing.
 - **Verify chart values keys** against the chart's actual `values.yaml` before adding them.
-- Every `config.yaml` must define all fields (`name`, `namespace`, `clusterResources`, `extraManifests`, `chart.repoURL`, `chart.name`, `chart.version`); the ApplicationSets use `missingkey=error`.
+- Every `config.yaml` must define all fields (`name`, `namespace`, `createNamespace`, `extraNamespaces`, `clusterResources`, `extraManifests`, `chart.repoURL`, `chart.name`, `chart.version`); the ApplicationSets use `missingkey=error`. Set `createNamespace: false` when another app owns the namespace, and list any other namespaces the chart writes to in `extraNamespaces`.
 - Resources in `manifests/` that depend on CRDs from the same app need `argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true`.
 - Don't point the Bitwarden provider at the in-cluster Vaultwarden; bootstrap secrets must live outside the cluster.
 - The git repo URL `https://github.com/kishoredurai/homelab.git` is hardcoded in `kubernetes/argocd/`; update all occurrences together.

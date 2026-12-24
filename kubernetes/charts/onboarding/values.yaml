@@ -2,6 +2,10 @@
 name: ""
 # Namespace the app deploys into
 namespace: ""
+# Create the namespace (false when another app already owns it)
+createNamespace: true
+# Other namespaces the app may deploy into
+extraNamespaces: []
 # Allow the app to create cluster-scoped resources (CRDs, ClusterRoles...)
 clusterResources: false
 # Repos the app may pull from (upstream chart repo + this git repo)

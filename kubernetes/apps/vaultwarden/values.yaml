@@ -1,4 +1,4 @@
-domain: "https://vault.home.example.com"
+domain: "https://vault.home.kshlab.xyz"
 
 # Create your account first, then set to false
 signupsAllowed: true
@@ -21,5 +21,5 @@ ingress:
   enabled: true
   class: traefik
   nginxIngressAnnotations: false
-  hostname: vault.home.example.com
+  hostname: vault.home.kshlab.xyz
   tls: false

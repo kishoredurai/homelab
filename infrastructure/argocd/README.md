@@ -31,7 +31,7 @@ make apply-argocd
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
 | chart\_version | argo-cd Helm chart version | `string` | `"10.20.13"` | no |
-| domain | Base domain; Argo CD is served at argocd.<domain> | `string` | `"kshlab.com"` | no |
+| domain | Base domain; Argo CD is served at argocd.<domain> | `string` | `"home.kshlab.xyz"` | no |
 | gitops\_repo\_url | Git repo the root app syncs | `string` | `"https://github.com/kishoredurai/homelab.git"` | no |
 | gitops\_revision | Branch or tag the root app tracks | `string` | `"main"` | no |
 

@@ -1,3 +1,3 @@
 # cert-manager
 
-Installed with CRDs. Pending: ClusterIssuer (Let's Encrypt DNS-01) and a wildcard cert as Traefik's default.
+Issues certificates. Let's Encrypt via DNS-01 through Porkbun ([cert-manager-webhook-porkbun](../cert-manager-webhook-porkbun/)); DNS-01 checks use public resolvers (1.1.1.1, 8.8.8.8).

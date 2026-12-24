@@ -1,5 +1,7 @@
 name: home-assistant
 namespace: home-assistant
+createNamespace: true
+extraNamespaces: []
 clusterResources: false
 extraManifests: false
 chart:

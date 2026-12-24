@@ -1,0 +1,7 @@
+groupName: acme.kshlab.xyz
+
+# Secret created by infrastructure/auth from Bitwarden
+rbac:
+  secretAccess:
+    secretNames:
+      - porkbun-api-credentials

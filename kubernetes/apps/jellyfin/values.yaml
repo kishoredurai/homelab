@@ -16,7 +16,7 @@ ingress:
   enabled: true
   className: traefik
   hosts:
-    - host: jellyfin.home.example.com
+    - host: jellyfin.home.kshlab.xyz
       paths:
         - path: /
           pathType: Prefix

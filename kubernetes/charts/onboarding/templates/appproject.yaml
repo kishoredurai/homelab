@@ -10,8 +10,10 @@ spec:
   sourceRepos:
     {{- required "sourceRepos is required" .Values.sourceRepos | toYaml | nindent 4 }}
   destinations:
+    {{- range prepend .Values.extraNamespaces .Values.namespace }}
     - server: https://kubernetes.default.svc
-      namespace: {{ .Values.namespace }}
+      namespace: {{ . }}
+    {{- end }}
   {{- if .Values.clusterResources }}
   clusterResourceWhitelist:
     - group: "*"
