@@ -25,4 +25,4 @@ charts/*.tgz
 **/charts/*/charts/
 
 # Ansible collections cache
-infrastructure/ansible/.collections/
+ansible/.collections/

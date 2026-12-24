@@ -24,3 +24,15 @@ provider "kubernetes" {
   client_certificate     = local.k3s.credentials.client_certificate
   client_key             = local.k3s.credentials.client_key
 }
+
+# OAuth client stored in Bitwarden: username = client ID, password = client secret.
+# Scopes needed on the client: auth_keys, devices:core, devices:routes (all write).
+data "bitwarden_item_login" "tailscale" {
+  search = var.tailscale.bitwarden_item
+}
+
+provider "tailscale" {
+  oauth_client_id     = data.bitwarden_item_login.tailscale.username
+  oauth_client_secret = data.bitwarden_item_login.tailscale.password
+  scopes              = ["auth_keys", "devices:core", "devices:routes"]
+}

@@ -3,7 +3,6 @@
 *.tfstate
 *.tfstate.*
 *.tfvars
-!*.tfvars.example
 crash.log
 
 # Kubeconfig / secrets
@@ -14,7 +13,10 @@ kubeconfig*
 .env
 
 # Ansible values and caches
-infrastructure/ansible/inventory/hosts.yml
-infrastructure/ansible/inventory/group_vars/homelab.yml
-infrastructure/ansible/.collections/
+ansible/inventory/hosts.yml
+ansible/inventory/group_vars/homelab.yml
+ansible/.collections/
 *.retry
+
+# Example/value templates are kept locally only
+*.example

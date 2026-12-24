@@ -17,3 +17,15 @@ output "credentials" {
   value     = module.k3s.credentials
   sensitive = true
 }
+
+output "server_ip" {
+  value = var.server_ip
+}
+
+output "ssh_user" {
+  value = var.ssh_user
+}
+
+output "ssh_private_key_path" {
+  value = var.ssh_private_key_path
+}

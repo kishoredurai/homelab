@@ -34,3 +34,14 @@ variable "store_cluster_credentials" {
   type        = bool
   default     = true
 }
+
+variable "tailscale" {
+  description = "Tailscale on the server. advertise_routes defaults to the server only (<server_ip>/32)."
+  type = object({
+    bitwarden_item   = optional(string, "homelab/tailscale-oauth")
+    hostname         = optional(string, "homelab")
+    tags             = optional(list(string), ["tag:homelab"])
+    advertise_routes = optional(list(string))
+  })
+  default = {}
+}

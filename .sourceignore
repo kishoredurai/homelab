@@ -3,8 +3,9 @@
 # the paths its Applications point at (kubernetes/...).
 # Only kubernetes/ is meant to be synced to the cluster.
 
-# OpenTofu
+# OpenTofu / Ansible
 infrastructure/
+ansible/
 *.tf
 *.tfvars
 *.tfvars.example

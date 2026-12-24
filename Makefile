@@ -1,9 +1,9 @@
 # Single entry point for the homelab.
 #
-#   make apply        # host (Ansible) -> k3s (OpenTofu) -> auth (OpenTofu)
+#   make apply        # host (Ansible) -> k3s (OpenTofu) -> auth (OpenTofu, incl. Tailscale)
 #   make help
 #
-# Values:  infrastructure/ansible/inventory/{hosts.yml,group_vars/homelab.yml}
+# Values:  ansible/inventory/{hosts.yml,group_vars/homelab.yml}
 #          infrastructure/k3s/terraform.tfvars
 #          infrastructure/auth/terraform.tfvars
 # State:   gs://kshlab-tfstate/homelab/{k3s,auth}/default.tfstate
@@ -17,17 +17,11 @@ export
 
 TOFU        := tofu
 INFRA_DIR   := infrastructure
-ANSIBLE_DIR := $(INFRA_DIR)/ansible
+ANSIBLE_DIR := ansible
 STACKS      := k3s auth
 PLATFORMS   := darwin_arm64 darwin_amd64 linux_amd64 linux_arm64
-BW_SERVER   ?= https://vault.bitwarden.com
 
-# Prints a Bitwarden CLI session key (for Ansible's bitwarden lookup)
-define bw_session
-{ bw login --check >/dev/null 2>&1 || { bw config server $(BW_SERVER) >/dev/null && bw login --apikey >/dev/null; }; } && bw unlock --passwordenv BW_PASSWORD --raw
-endef
-
-.PHONY: help check-env apply plan host host-check host-deps lock fmt validate scan
+.PHONY: help check-env apply plan host host-bootstrap host-check host-deps lock fmt validate scan
 
 help: ## Show targets
 	@grep -hE '^[a-zA-Z_%-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -41,16 +35,19 @@ apply: host apply-k3s apply-auth ## Everything, in order
 
 plan: plan-k3s plan-auth ## Plan both OpenTofu stacks (auth needs k3s applied)
 
-# --- Ansible: static IP, host prep, Tailscale ----------------------------------
+# --- Ansible: connectivity checks, OS updates, host prep, firewall -------------
 
 host-deps:
 	cd $(ANSIBLE_DIR) && ansible-galaxy collection install -r requirements.yml >/dev/null
 
-host: host-deps ## Configure the server with Ansible
-	cd $(ANSIBLE_DIR) && BW_SESSION=$$($(bw_session)) ansible-playbook site.yml $(ARGS)
+host-bootstrap: host-deps ## First Ansible run: asks for the server's SSH + sudo password
+	cd $(ANSIBLE_DIR) && ansible-playbook site.yml --ask-pass --ask-become-pass $(ARGS)
+
+host: host-deps ## Configure the server with Ansible (SSH key)
+	cd $(ANSIBLE_DIR) && ansible-playbook site.yml $(ARGS)
 
 host-check: host-deps ## Dry-run Ansible (--check --diff)
-	cd $(ANSIBLE_DIR) && BW_SESSION=$$($(bw_session)) ansible-playbook site.yml --check --diff $(ARGS)
+	cd $(ANSIBLE_DIR) && ansible-playbook site.yml --check --diff $(ARGS)
 
 # --- OpenTofu stacks: init-/plan-/apply-/destroy-/output-<k3s|auth> ------------
 

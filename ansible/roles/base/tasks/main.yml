@@ -1,0 +1,73 @@
+- name: Upgrade all packages
+  ansible.builtin.apt:
+    upgrade: dist
+    update_cache: true
+    autoremove: true
+    autoclean: true
+
+- name: Install base packages
+  ansible.builtin.apt:
+    name: "{{ base_packages }}"
+    state: present
+
+# Security updates install automatically between Ansible runs
+- name: Enable automatic security updates
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+      APT::Periodic::AutocleanInterval "7";
+    mode: "0644"
+
+- name: Check if a reboot is required
+  ansible.builtin.stat:
+    path: /var/run/reboot-required
+  register: base_reboot_required
+
+- name: Reboot
+  ansible.builtin.reboot:
+    reboot_timeout: 600
+  when: base_reboot_required.stat.exists and base_reboot_if_required
+
+- name: Reboot pending
+  ansible.builtin.debug:
+    msg: Updates need a reboot. Run `sudo reboot` or set base_reboot_if_required=true.
+  when: base_reboot_required.stat.exists and not base_reboot_if_required
+
+# Frees port 53 for AdGuard Home later
+- name: Disable the systemd-resolved stub listener
+  ansible.builtin.copy:
+    dest: /etc/systemd/resolved.conf.d/no-stub.conf
+    content: |
+      [Resolve]
+      DNSStubListener=no
+    mode: "0644"
+  notify: Restart systemd-resolved
+
+- name: Point resolv.conf at the upstream resolvers
+  ansible.builtin.file:
+    src: /run/systemd/resolve/resolv.conf
+    dest: /etc/resolv.conf
+    state: link
+    force: true
+
+# Jellyfin library scans, Home Assistant
+- name: Raise inotify limits
+  ansible.posix.sysctl:
+    name: "{{ item.name }}"
+    value: "{{ item.value }}"
+    sysctl_file: /etc/sysctl.d/90-homelab.conf
+    state: present
+  loop:
+    - { name: fs.inotify.max_user_watches, value: "524288" }
+    - { name: fs.inotify.max_user_instances, value: "512" }
+
+- name: Mount the media disk
+  ansible.posix.mount:
+    path: "{{ base_media_mount_point }}"
+    src: "UUID={{ base_media_disk_uuid }}"
+    fstype: "{{ base_media_disk_fstype }}"
+    opts: defaults,nofail
+    state: mounted
+  when: base_media_disk_uuid | length > 0

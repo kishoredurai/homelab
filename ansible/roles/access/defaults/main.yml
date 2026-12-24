@@ -1,0 +1,10 @@
+# Key created on this machine and installed for the SSH user. Ansible and
+# OpenTofu use it after the first (password) run.
+access_ssh_key_path: ~/.ssh/homelab_ed25519
+access_user: "{{ ansible_user }}"
+
+# OpenTofu's SSH provisioners can't answer a sudo prompt
+access_passwordless_sudo: true
+
+# Password login stays on unless this is true
+access_disable_password_auth: false

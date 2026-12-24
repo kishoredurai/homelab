@@ -1,8 +1,0 @@
-network_interface: "" # empty = interface of the default route
-network_static_ip: ""
-network_static_prefix: 24
-network_gateway: ""
-network_dns_servers:
-  - 1.1.1.1
-  - 9.9.9.9
-network_netplan_file: /etc/netplan/60-homelab-static.yaml

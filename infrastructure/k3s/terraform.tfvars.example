@@ -1,9 +1,0 @@
-server_ip            = "192.168.1.50" # same as network_static_ip in ansible group_vars
-ssh_user             = "kishore"
-ssh_private_key_path = "~/.ssh/id_ed25519"
-k3s_version          = "v1.37.4+k3s1"
-extra_tls_sans       = [] # e.g. ["100.x.y.z", "homelab.tailnet-name.ts.net"]
-
-domain          = "home.example.com" # *.home.example.com -> server_ip
-gitops_repo_url = "https://github.com/KishoreD27/homelab.git"
-gitops_revision = "main"

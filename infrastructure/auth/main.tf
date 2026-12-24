@@ -41,6 +41,21 @@ module "app_secrets" {
 }
 
 # ---------------------------------------------------------------------------
+# Remote access
+# ---------------------------------------------------------------------------
+
+module "tailscale" {
+  source = "../modules/tailscale"
+
+  server_ip            = local.k3s.server_ip
+  ssh_user             = local.k3s.ssh_user
+  ssh_private_key_path = local.k3s.ssh_private_key_path
+  hostname             = var.tailscale.hostname
+  tags                 = var.tailscale.tags
+  advertise_routes     = coalesce(var.tailscale.advertise_routes, ["${local.k3s.server_ip}/32"])
+}
+
+# ---------------------------------------------------------------------------
 # Cluster -> Bitwarden (so access survives losing this laptop)
 # ---------------------------------------------------------------------------
 

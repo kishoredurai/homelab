@@ -5,7 +5,7 @@ variable "state_passphrase" {
 }
 
 variable "server_ip" {
-  description = "Static LAN IP of the server (set by Ansible)"
+  description = "LAN IP of the server (fixed with a DHCP reservation)"
   type        = string
 }
 
@@ -15,9 +15,9 @@ variable "ssh_user" {
 }
 
 variable "ssh_private_key_path" {
-  description = "Path to the SSH private key"
+  description = "SSH private key (created by Ansible's access role)"
   type        = string
-  default     = "~/.ssh/id_ed25519"
+  default     = "~/.ssh/homelab_ed25519"
 }
 
 variable "k3s_version" {

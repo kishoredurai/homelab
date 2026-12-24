@@ -4,7 +4,7 @@ locals {
   manifests = join("\n---\n", var.auto_deploy_manifests)
 }
 
-# k3s install. Host prep (packages, static IP, DNS, sysctls, Tailscale) is done by Ansible first.
+# k3s install. Host prep (updates, DNS, sysctls, firewall) is done by Ansible first.
 resource "terraform_data" "k3s" {
   triggers_replace = [
     var.k3s_version,

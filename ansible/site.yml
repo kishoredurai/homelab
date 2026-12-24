@@ -1,0 +1,15 @@
+# Host configuration for the homelab server. Run before the OpenTofu stacks.
+#   make host-bootstrap  # first run: server password + sudo password
+#   make host            # afterwards (SSH key)
+- name: Configure homelab server
+  hosts: homelab
+  become: true
+  roles:
+    - role: access
+      tags: [access]
+    - role: preflight
+      tags: [preflight]
+    - role: base
+      tags: [base]
+    - role: firewall
+      tags: [firewall]

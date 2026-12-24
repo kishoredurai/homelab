@@ -20,6 +20,10 @@ terraform {
       source  = "hashicorp/local"
       version = "~> 2.9"
     }
+    tailscale = {
+      source  = "tailscale/tailscale"
+      version = "~> 0.30"
+    }
   }
 
   # State is encrypted client-side before it reaches GCS. The same key reads
