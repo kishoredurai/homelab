@@ -8,9 +8,10 @@ variable "ssh_user" {
   type        = string
 }
 
-variable "ssh_private_key_path" {
-  description = "Path to the SSH private key"
+variable "ssh_password" {
+  description = "SSH password for ssh_user"
   type        = string
+  sensitive   = true
 }
 
 variable "k3s_version" {
@@ -27,10 +28,4 @@ variable "extra_tls_sans" {
 variable "kubeconfig_path" {
   description = "Where to write the kubeconfig on this machine"
   type        = string
-}
-
-variable "auto_deploy_manifests" {
-  description = "YAML documents placed in k3s's auto-deploy directory (applied by k3s on startup and on change)"
-  type        = list(string)
-  default     = []
 }

@@ -10,7 +10,6 @@
     name: "{{ base_packages }}"
     state: present
 
-# Security updates install automatically between Ansible runs
 - name: Enable automatic security updates
   ansible.builtin.copy:
     dest: /etc/apt/apt.conf.d/20auto-upgrades
@@ -52,7 +51,7 @@
     state: link
     force: true
 
-# Jellyfin library scans, Home Assistant
+# Jellyfin library scans and Home Assistant watch many files
 - name: Raise inotify limits
   ansible.posix.sysctl:
     name: "{{ item.name }}"

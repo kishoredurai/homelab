@@ -3,8 +3,5 @@ terraform {
     bitwarden = {
       source = "maxlaverse/bitwarden"
     }
-    kubernetes = {
-      source = "hashicorp/kubernetes"
-    }
   }
 }

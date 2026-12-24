@@ -12,21 +12,18 @@ homelab/
 │   ├── site.yml
 │   ├── inventory/                   #    values: hosts.yml + group_vars/homelab.yml
 │   └── roles/
-│       ├── access/                  #    SSH key for automation, passwordless sudo
+│       ├── access/                  #    passwordless sudo (for OpenTofu)
 │       ├── preflight/               #    gateway, DNS and HTTPS checks (read-only)
 │       ├── base/                    #    OS updates, auto security updates, DNS stub off, sysctls, media disk
 │       └── firewall/                #    ufw: deny incoming except required ports
 ├── infrastructure/
-│   ├── k3s/                         # 2. OpenTofu stack: k3s + Argo CD bootstrap
-│   │   ├── terraform.tfvars         #    values
-│   │   ├── manifests/               #    Argo CD HelmChart + root Application
-│   │   └── .terraform.lock.hcl
-│   ├── auth/                        # 3. OpenTofu stack: Bitwarden <-> cluster secrets
-│   │   ├── terraform.tfvars         #    values
-│   │   └── .terraform.lock.hcl
+│   ├── k3s/                         # 2. OpenTofu stack: k3s
+│   ├── argocd/                      # 3. OpenTofu stack: Argo CD + root app (initial ApplicationSets)
+│   ├── auth/                        # 4. OpenTofu stack: Bitwarden secrets -> Kubernetes Secrets
 │   └── modules/
 │       ├── k3s/                     # k3s install, kubeconfig over SSH
-│       └── bitwarden-k8s-secret/    # Bitwarden login item -> Kubernetes Secret
+│       ├── argocd/                  # namespace, Argo CD + root app (Helm provider)
+│       └── bitwarden/               # Secrets Manager lookups by ID, project name check (data.tf)
 └── kubernetes/                      # everything Argo CD syncs
     ├── argocd/
     │   ├── projects/                # platform AppProject
@@ -46,17 +43,17 @@ homelab/
 ## How it fits together
 
 ```
-ansible ──► SSH key + sudo, connectivity checks, OS updates, host prep, firewall
+ansible ──► passwordless sudo, connectivity checks, OS updates, host prep, firewall
 
-k3s stack ──► k3s ──► (k3s helm-controller) Argo CD + root app
+k3s stack ──► k3s
+argocd stack ──► namespace, Argo CD via Helm (admin password hash from Bitwarden), root app
                                                             │
                      root app (kubernetes/argocd) ◄─────────┘
                           ├── AppProject "platform"
                           ├── ApplicationSet "onboarding" ─► onboarding-<app> ─► Namespace + AppProject
                           └── ApplicationSet "apps"       ─► <app>            ─► chart + values (+ manifests)
 
-auth stack ──► reads Bitwarden ──► Kubernetes Secrets (argocd repo creds, app secrets)
-           └─► writes kubeconfig + Argo CD admin password back to Bitwarden
+auth stack ──► Bitwarden Secrets Manager ──► Kubernetes Secrets in app namespaces
 ```
 
 ### Who deploys what
@@ -65,7 +62,7 @@ auth stack ──► reads Bitwarden ──► Kubernetes Secrets (argocd repo c
 |---|---|
 | OS updates, host settings, firewall | Ansible (`ansible/`) |
 | k3s | OpenTofu (`infrastructure/k3s`, over SSH) |
-| Argo CD + root app | k3s helm-controller, from manifests OpenTofu copies to the server |
+| Argo CD + root app | OpenTofu (`infrastructure/argocd` → `modules/argocd`, Helm provider) |
 | Traefik (ingress, the only entry point), cert-manager | Argo CD (`kubernetes/system/`) |
 | Apps | Argo CD (`kubernetes/apps/`) |
 | Secrets | OpenTofu (`infrastructure/auth`), values from Bitwarden |
@@ -125,13 +122,13 @@ Non-HTTP services (AdGuard DNS on 53, MQTT on 1883) need their own Traefik entry
 
 ## Prerequisites
 
-- Server: Ubuntu Server with SSH password login, fixed IP via a DHCP reservation on the router. The first Ansible run (`make host-bootstrap`) asks for the password, then installs an automation key (`~/.ssh/homelab_ed25519`) and passwordless sudo; password login stays enabled.
-- Laptop: `brew install opentofu ansible kubectl helm k9s gitleaks jq` (kubectl ≥ 1.31)
+- Server: Ubuntu Server with SSH password login (no key), fixed IP via a DHCP reservation on the router. Ansible and OpenTofu both log in with `SSH_PASSWORD` from `.env`; the `access` role enables passwordless sudo for OpenTofu.
+- Laptop: `brew install opentofu ansible kubectl helm k9s gitleaks jq terraform-docs` (kubectl ≥ 1.31)
 - GCP: access to bucket `gs://kshlab-tfstate` via Application Default Credentials:
   ```bash
   gcloud auth application-default login   # sign in with the account that owns the bucket
   ```
-- Bitwarden **Secrets Manager** (bitwarden.com; the free plan is enough): an organization with a project (e.g. `homelab`) and a machine account with **read/write** access to it. Put the machine account's access token in `.env` as `BWS_ACCESS_TOKEN` and the project ID in `infrastructure/auth/terraform.tfvars`. Don't use the in-cluster Vaultwarden for this: the cluster must be rebuildable from it.
+- Bitwarden **Secrets Manager** (bitwarden.com; the free plan is enough): an organization with a project (e.g. `homelab`) and a machine account with **read** access to it. Put the machine account's access token in `.env` as `BWS_ACCESS_TOKEN` and the project **name** as `bitwarden_project` in the argocd and auth tfvars (default `homelab`). Secrets are referenced by **ID**. Don't use the in-cluster Vaultwarden for this: the cluster must be rebuildable from it.
 
 ## State
 
@@ -139,10 +136,11 @@ Each OpenTofu stack has its own state, with native GCS locking:
 
 ```
 gs://kshlab-tfstate/homelab/k3s/default.tfstate
+gs://kshlab-tfstate/homelab/argocd/default.tfstate
 gs://kshlab-tfstate/homelab/auth/default.tfstate
 ```
 
-`auth` reads the k3s stack's outputs (API URL, credentials) with `terraform_remote_state`. Both are encrypted client-side with `TF_VAR_state_passphrase`, so losing the passphrase means losing the state. Provider versions are pinned in each stack's `.terraform.lock.hcl`; update with `make lock` after changing a version constraint.
+`argocd` and `auth` read the k3s stack's outputs (API URL, credentials) with `terraform_remote_state`. State contains secrets (kubeconfig, Bitwarden values) in plain text; GCS encrypts it at rest, so keep access to the bucket limited to your account. Provider versions are pinned in each stack's `.terraform.lock.hcl`; update with `make lock` after changing a version constraint.
 
 ## Bootstrap
 
@@ -153,26 +151,26 @@ Values files are gitignored (including `*.example`). Each folder's README shows 
 | `.env` | below |
 | `ansible/inventory/hosts.yml`, `group_vars/homelab.yml` | [ansible/inventory](ansible/inventory/) |
 | `infrastructure/k3s/terraform.tfvars` | [infrastructure/k3s](infrastructure/k3s/) |
+| `infrastructure/argocd/terraform.tfvars` | [infrastructure/argocd](infrastructure/argocd/) |
 | `infrastructure/auth/terraform.tfvars` | [infrastructure/auth](infrastructure/auth/) |
 
 `.env`:
 
 ```bash
-TF_VAR_state_passphrase=<at least 16 chars>
+SSH_PASSWORD=<server SSH password>
 BWS_ACCESS_TOKEN=<Bitwarden Secrets Manager machine account token>
 ```
 
 ```bash
-make host-bootstrap   # first time only: server SSH + sudo password
-make apply            # host (Ansible) -> k3s -> auth
+make apply            # host (Ansible) -> k3s -> argocd -> auth
 ```
 
 | Step | What | Values |
 |---|---|---|
-| `make host-bootstrap` | First Ansible run with the server password: creates/installs the SSH key, passwordless sudo | `ansible/inventory/` |
-| `make host` | Ansible: connectivity checks, OS upgrade + auto security updates, DNS stub off, sysctls, firewall | `ansible/inventory/` |
-| `make apply-k3s` | k3s install, kubeconfig, Argo CD bootstrap | `infrastructure/k3s/terraform.tfvars` |
-| `make apply-auth` | Bitwarden secrets into the cluster, credentials back to Bitwarden | `infrastructure/auth/terraform.tfvars` |
+| `make host` | Ansible: passwordless sudo, connectivity checks, OS upgrade + auto security updates, DNS stub off, sysctls, firewall | `ansible/inventory/` |
+| `make apply-k3s` | k3s install, kubeconfig | `infrastructure/k3s/terraform.tfvars` |
+| `make apply-argocd` | namespace, Argo CD with admin password from Bitwarden, root app | `infrastructure/argocd/terraform.tfvars` |
+| `make apply-auth` | Bitwarden secrets into the cluster | `infrastructure/auth/terraform.tfvars` |
 
 **Fixed IP:** add a DHCP reservation for the server on the router, and use that address for `ansible_host` and `server_ip`. Ansible's preflight role prints the server's current address, gateway and DNS, and fails early if the gateway, DNS or HTTPS to the package/k3s hosts doesn't work.
 
@@ -182,15 +180,16 @@ The secrets wait for their namespaces (`kubectl wait --for=create`, 15 min timeo
 
 | Command | Does |
 |---|---|
-| `make plan` | plan both stacks |
+| `make plan` | plan all stacks |
 | `make host-check` | Ansible dry run with diff |
 | `make host ARGS="--tags firewall"` | run one Ansible role (`access`, `preflight`, `base`, `firewall`) |
 | `make plan-k3s` / `make apply-auth` | one stack (`init-`, `plan-`, `apply-`, `destroy-`, `output-`) |
 | `make lock` | refresh provider lock files for all platforms |
 | `make fmt` / `make validate` | format / validate stacks + playbook syntax |
+| `make docs` | regenerate inputs/outputs tables in OpenTofu READMEs (terraform-docs) |
 | `make scan` | gitleaks over history and working tree |
 
-Argo CD UI: https://argocd.home.example.com (admin / Bitwarden secret `homelab-argocd-admin-password`). Before DNS and Traefik are up:
+Argo CD UI: https://argocd.home.example.com (admin / Bitwarden secret `argocd-admin-password`). Before DNS and Traefik are up:
 
 ```bash
 kubectl -n argocd port-forward svc/argocd-server 8080:80   # http://localhost:8080
@@ -198,16 +197,12 @@ kubectl -n argocd port-forward svc/argocd-server 8080:80   # http://localhost:80
 
 ## Bitwarden secrets
 
-All in the Secrets Manager project, looked up by key:
+All in the Secrets Manager project `homelab`, referenced by secret ID:
 
-| Key | Used for | Written by |
+| Secret | Used for | tfvars |
 |---|---|---|
-| `vaultwarden-admin-token` | Vaultwarden admin token (Argon2 hash recommended) | you |
-| `github-gitops-token` | Argo CD repo access (private repo only) | you |
-| `homelab-kubeconfig` | k3s admin kubeconfig | auth stack |
-| `homelab-argocd-admin-password` | Argo CD `admin` password | auth stack |
-
-Keys must be unique among the secrets the machine account can see.
+| `argocd-admin-password`: bcrypt hash, `htpasswd -nBC 10 "" \| tr -d ':\n' \| sed 's/$2y/$2a/'` | Argo CD `admin` login | IDs in `infrastructure/argocd/data.tf` |
+| Vaultwarden admin token (Argon2 hash recommended) | Vaultwarden admin page | auth: `app_secrets` |
 
 ## Adding an app
 
@@ -241,7 +236,7 @@ On first sync the app may briefly show "project not found" until its AppProject 
 
 ## Secret scanning
 
-[gitleaks](https://github.com/gitleaks/gitleaks) runs in CI on every push and pull request (`.github/workflows/gitleaks.yml`). `.gitleaks.toml` extends the default rules with kubeconfig, Bitwarden, state-passphrase and Tailscale key checks (kept for when Tailscale is added).
+[gitleaks](https://github.com/gitleaks/gitleaks) runs in CI on every push and pull request (`.github/workflows/gitleaks.yml`). `.gitleaks.toml` extends the default rules with kubeconfig, Bitwarden and Tailscale key checks (kept for when Tailscale is added).
 
 ```bash
 make scan                                   # scan history + working tree locally

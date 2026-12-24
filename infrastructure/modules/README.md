@@ -1,6 +1,7 @@
 # modules
 
 - [k3s](k3s/) - k3s install over SSH, kubeconfig
-- [bitwarden-k8s-secret](bitwarden-k8s-secret/) - one Bitwarden item -> one Kubernetes Secret
+- [argocd](argocd/) - namespace, Argo CD + root app (Helm)
+- [bitwarden](bitwarden/) - fetch Secrets Manager secrets by ID, check the project name
 
 Providers are pinned in the stacks, not here.

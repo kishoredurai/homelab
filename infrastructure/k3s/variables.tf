@@ -1,9 +1,3 @@
-variable "state_passphrase" {
-  description = "Passphrase for state encryption (min 16 chars). Set via TF_VAR_state_passphrase."
-  type        = string
-  sensitive   = true
-}
-
 variable "server_ip" {
   description = "LAN IP of the server (fixed with a DHCP reservation)"
   type        = string
@@ -14,10 +8,10 @@ variable "ssh_user" {
   type        = string
 }
 
-variable "ssh_private_key_path" {
-  description = "SSH private key (created by Ansible's access role)"
+variable "ssh_password" {
+  description = "SSH password for ssh_user. Set via SSH_PASSWORD in .env."
   type        = string
-  default     = "~/.ssh/homelab_ed25519"
+  sensitive   = true
 }
 
 variable "k3s_version" {
@@ -33,26 +27,7 @@ variable "extra_tls_sans" {
 }
 
 variable "kubeconfig_path" {
-  type    = string
-  default = "~/.kube/homelab.yaml"
-}
-
-variable "domain" {
-  description = "Base domain for LAN hostnames, e.g. home.example.com -> argocd.home.example.com"
+  description = "Where to write the kubeconfig on this machine"
   type        = string
-}
-
-variable "gitops_repo_url" {
-  description = "Git repo Argo CD watches"
-  type        = string
-}
-
-variable "gitops_revision" {
-  type    = string
-  default = "main"
-}
-
-variable "argocd_chart_version" {
-  type    = string
-  default = "10.20.13"
+  default     = "~/.kube/homelab.yaml"
 }

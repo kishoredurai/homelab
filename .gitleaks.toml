@@ -1,6 +1,3 @@
-# gitleaks config: default rules + homelab-specific ones
-# https://github.com/gitleaks/gitleaks#configuration
-
 [extend]
 useDefault = true
 
@@ -17,10 +14,10 @@ regex = '''(?i)\b(BW_PASSWORD|BW_CLIENTSECRET|BW_SESSION|BWS_ACCESS_TOKEN)\s*[=:
 keywords = ["bw_password", "bw_clientsecret", "bw_session", "bws_access_token"]
 
 [[rules]]
-id = "tofu-state-passphrase"
-description = "OpenTofu state encryption passphrase"
-regex = '''(?i)\bTF_VAR_state_passphrase\s*[=:]\s*['"]?[^\s'"$<]{8,}'''
-keywords = ["tf_var_state_passphrase"]
+id = "ssh-password"
+description = "Server SSH password in env/config"
+regex = '''\b(SSH_PASSWORD|TF_VAR_ssh_password)\s*=\s*['"]?[^\s'"$<]{4,}'''
+keywords = ["ssh_password"]
 
 [[rules]]
 id = "tailscale-key"
@@ -33,6 +30,4 @@ description = "Placeholders in docs and examples"
 regexTarget = "line"
 regexes = [
   '''<[^>]+>''',
-  '''dummy-passphrase''',
-  '''validate-only-passphrase''',
 ]

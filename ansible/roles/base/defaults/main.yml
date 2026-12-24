@@ -6,10 +6,8 @@ base_packages:
   - jq
   - unattended-upgrades
 
-# Reboot automatically when an update requires it (kernel, libc)
 base_reboot_if_required: false
 
-# Mount the media HDD when set (UUID from `lsblk -f`)
 base_media_disk_uuid: ""
 base_media_disk_fstype: ext4
 base_media_mount_point: /mnt/media

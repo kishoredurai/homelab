@@ -9,12 +9,14 @@ Ansible configures the host (updates, firewall); OpenTofu installs k3s and syncs
 
 ## Layout
 
-- `Makefile` - single entry point (`make help`): `make apply` = Ansible -> k3s stack -> auth stack; loads env from `.env`
-- `ansible/` - host config: roles `access` (automation SSH key, passwordless sudo; server uses password login), `preflight` (read-only network checks), `base` (OS upgrade, unattended-upgrades, DNS stub, sysctls, media disk), `firewall` (ufw). Values in `inventory/hosts.yml` + `inventory/group_vars/homelab.yml`. No static IP config: the server's address is a DHCP reservation on the router
-- `infrastructure/k3s/` - OpenTofu stack: k3s + Argo CD bootstrap (`manifests/`). State `gs://kshlab-tfstate/homelab/k3s/`, values `terraform.tfvars`
-- `infrastructure/auth/` - OpenTofu stack: Bitwarden -> Kubernetes Secrets; kubeconfig + Argo CD admin -> Bitwarden. Reads k3s outputs via `terraform_remote_state`. State `homelab/auth/`, values `terraform.tfvars`
+- `Makefile` - single entry point (`make help`): `make apply` = Ansible -> k3s -> argocd -> auth stacks; loads env from `.env`
+- `ansible/` - host config: roles `access` (passwordless sudo; the server has password-only SSH, no keys), `preflight` (read-only network checks), `base` (OS upgrade, unattended-upgrades, DNS stub, sysctls, media disk), `firewall` (ufw). Values in `inventory/hosts.yml` + `inventory/group_vars/homelab.yml`. No static IP config: the server's address is a DHCP reservation on the router
+- `infrastructure/k3s/` - OpenTofu stack: k3s only. State `gs://kshlab-tfstate/homelab/k3s/`
+- `infrastructure/argocd/` - OpenTofu stack: module `argocd` (namespace, chart, root app). The admin password hash comes from a `bitwarden_secret` data block in `data.tf` (org/project/secret IDs hardcoded). State `homelab/argocd/`
+- `infrastructure/auth/` - OpenTofu stack (minimal): Bitwarden Secrets Manager -> Kubernetes Secrets in app namespaces. Reads k3s outputs via `terraform_remote_state`. State `homelab/auth/`, values `terraform.tfvars`
 - `infrastructure/modules/k3s/` - k3s install, kubeconfig fetched over SSH
-- `infrastructure/modules/bitwarden-k8s-secret/` - one Bitwarden item -> one Secret (waits for its namespace)
+- `infrastructure/modules/argocd/` - namespace + argo-cd + argocd-apps Helm releases
+- `infrastructure/modules/bitwarden/` - Secrets Manager lookups by secret ID with project-name check; used by auth
 - `kubernetes/argocd/` - root app-of-apps content: AppProjects and ApplicationSets
 - `kubernetes/charts/onboarding/` - Helm chart creating a Namespace + AppProject per app
 - `kubernetes/system/<app>/` - cluster tooling (traefik, cert-manager)
@@ -24,10 +26,13 @@ Each app folder has `config.yaml` (name, namespace, chart, `clusterResources`, `
 
 ## Rules
 
-- **Never commit secrets.** No real passwords, tokens, kubeconfigs, `*.tfvars` or state. Secrets live in Bitwarden Secrets Manager (one project, machine account token in `BWS_ACCESS_TOKEN`) and reach the cluster through `infrastructure/auth`, which looks them up with `bitwarden_secret` data sources by key. Use `<placeholder>` style values in docs and examples. Values files (`.env`, `*.tfvars`, `ansible/inventory/hosts.yml`, `group_vars/homelab.yml`) and all `*.example` files are gitignored; document required values in the folder's README instead.
+- SSH is password-only (`SSH_PASSWORD` in `.env`, used by Ansible and the k3s stack). Don't add SSH key setup or disable password login.
+- **Never commit secrets.** No real passwords, tokens, kubeconfigs, `*.tfvars` or state. Secrets live in Bitwarden Secrets Manager (one project, machine account token in `BWS_ACCESS_TOKEN`) and reach the cluster through `infrastructure/auth`, which looks them up with `bitwarden_secret` data sources by secret ID. Use `<placeholder>` style values in docs and examples. Values files (`.env`, `*.tfvars`, `ansible/inventory/hosts.yml`, `group_vars/homelab.yml`) and all `*.example` files are gitignored; document required values in the folder's README instead.
 - **Don't run `make apply`/`host`/`destroy-*`, `tofu apply`, `ansible-playbook` (without `--check`), `kubectl apply/delete`, or anything that changes the server, cluster or remote state** unless the user asks. `make fmt`, `make validate`, `make plan` are fine.
 - Host/OS configuration goes in Ansible roles; Kubernetes-level infrastructure in the OpenTofu stacks; workloads in `kubernetes/`.
-- Run everything through the `Makefile`. Reusable OpenTofu code goes in `infrastructure/modules/`; a new stack needs its own `backend "gcs"` prefix `homelab/<stack>`, the shared encryption block, and an entry in `STACKS`.
+- Data sources live in `data.tf` (stacks and modules). Bitwarden access goes through `modules/bitwarden`. Bitwarden secrets are looked up by ID; the project is checked by name (`bitwarden_project`), since the provider can only fetch projects by ID.
+- After changing variables or outputs, run `make docs` (terraform-docs) to refresh the README tables.
+- Run everything through the `Makefile`. Reusable OpenTofu code goes in `infrastructure/modules/`; a new stack needs its own `backend "gcs"` prefix `homelab/<stack>` and an entry in `STACKS`.
 - Commit each stack's `.terraform.lock.hcl`. After changing a provider version constraint, run `make lock` (records hashes for macOS and Linux).
 - Child modules declare `required_providers` without versions; pin versions only in each stack's `versions.tf`.
 - Ansible: prefix role variables with the role name (`access_*`, `preflight_*`, `base_*`, `firewall_*`); keep `ansible-lint` passing at the production profile.

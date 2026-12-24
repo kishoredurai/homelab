@@ -1,6 +1,6 @@
 # argocd
 
-Synced by the root app (installed by the k3s stack).
+Synced by the root app (installed by `infrastructure/argocd`).
 
 - `projects/platform.yaml` - project for onboarding apps
 - `applicationsets/onboarding.yaml` - per app: Namespace + AppProject

@@ -1,7 +1,3 @@
-# Single entry point for the LAN: Traefik binds 80/443 directly on the server IP.
-# k3s's ServiceLB is disabled, so no LoadBalancer Service is used.
-
-# DaemonSet + hostPort: one pod on the node owning ports 80/443
 deployment:
   kind: DaemonSet
 

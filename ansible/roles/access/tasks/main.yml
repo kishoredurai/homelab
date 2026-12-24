@@ -1,33 +1,8 @@
-- name: Create the automation SSH key on this machine
-  ansible.builtin.command: >-
-    ssh-keygen -t ed25519 -N "" -C "homelab-automation"
-    -f {{ access_ssh_key_path | expanduser }}
-  args:
-    creates: "{{ access_ssh_key_path | expanduser }}"
-  delegate_to: localhost
-  become: false
-  run_once: true
-
-- name: Authorize the key for {{ access_user }}
-  ansible.posix.authorized_key:
-    user: "{{ access_user }}"
-    key: "{{ lookup('ansible.builtin.file', (access_ssh_key_path | expanduser) + '.pub') }}"
-    state: present
-
+# OpenTofu's SSH provisioners can't answer a sudo prompt
 - name: Passwordless sudo for {{ access_user }}
   community.general.sudoers:
     name: "homelab-{{ access_user }}"
     user: "{{ access_user }}"
     commands: ALL
     nopassword: true
-    state: "{{ 'present' if access_passwordless_sudo else 'absent' }}"
-
-- name: SSH password login
-  ansible.builtin.copy:
-    dest: /etc/ssh/sshd_config.d/60-homelab.conf
-    content: |
-      PasswordAuthentication {{ 'no' if access_disable_password_auth else 'yes' }}
-      KbdInteractiveAuthentication {{ 'no' if access_disable_password_auth else 'yes' }}
-    mode: "0644"
-    validate: sshd -t -f %s
-  notify: Restart ssh
+    state: present

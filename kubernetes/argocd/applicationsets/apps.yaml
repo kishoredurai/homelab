@@ -1,7 +1,3 @@
-# One Application per <group>/<app>/config.yaml.
-# Source 1: upstream Helm chart, values from <group>/<app>/values.yaml
-# Source 2: this repo (provides $values)
-# Source 3: <group>/<app>/manifests (only when extraManifests: true)
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
@@ -21,7 +17,6 @@ spec:
     metadata:
       name: '{{ .name }}'
     spec:
-      # AppProject is created by the onboarding ApplicationSet
       project: '{{ .name }}'
       destination:
         server: https://kubernetes.default.svc

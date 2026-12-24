@@ -1,5 +1,5 @@
 collections:
-  - name: community.general # ufw, sudoers
+  - name: community.general
     version: ">=10.0.0"
-  - name: ansible.posix # sysctl, mount, authorized_key
+  - name: ansible.posix
     version: ">=2.0.0"

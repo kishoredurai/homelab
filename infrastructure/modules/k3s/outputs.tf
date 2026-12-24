@@ -1,5 +1,6 @@
 output "api_server_url" {
-  value = "https://${var.server_ip}:6443"
+  description = "k3s API server URL"
+  value       = "https://${var.server_ip}:6443"
 }
 
 output "kubeconfig" {

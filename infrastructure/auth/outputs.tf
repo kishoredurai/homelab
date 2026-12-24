@@ -1,4 +1,4 @@
-output "app_secrets" {
-  description = "Secrets created from Bitwarden"
-  value       = { for k, m in module.app_secrets : k => "${m.namespace}/${m.name}" }
+output "secrets" {
+  description = "Kubernetes Secrets created"
+  value       = { for k, s in kubernetes_secret_v1.this : k => "${s.metadata[0].namespace}/${s.metadata[0].name}" }
 }

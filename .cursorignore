@@ -1,6 +1,3 @@
-# Keep secrets and generated files out of Cursor's AI context and indexing
-# (gitignore syntax).
-
 # Secrets and credentials
 .env
 .env.*

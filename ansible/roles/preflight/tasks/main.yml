@@ -1,5 +1,3 @@
-# Read-only checks: fail early with a clear message if the network isn't usable.
-
 - name: Check for a default route
   ansible.builtin.assert:
     that:

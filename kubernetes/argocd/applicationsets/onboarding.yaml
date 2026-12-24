@@ -1,5 +1,3 @@
-# One "onboarding-<app>" Application per <group>/<app>/config.yaml.
-# Renders charts/onboarding -> Namespace + AppProject for that app.
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:

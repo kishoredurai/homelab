@@ -15,11 +15,10 @@ ingress:
 configuration:
   enabled: true
   trusted_proxies:
-    - 10.42.0.0/16 # k3s pod network (Traefik)
+    - 10.42.0.0/16 # Traefik pods
     - 127.0.0.0/8
 
 persistence:
   enabled: true
   size: 5Gi
 
-# TODO: USB dongle passthrough (Zigbee/Z-Wave) once hardware is known

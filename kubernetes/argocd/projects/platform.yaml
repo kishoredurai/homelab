@@ -1,4 +1,3 @@
-# Project for platform-level apps (onboarding of namespaces + per-app AppProjects)
 apiVersion: argoproj.io/v1alpha1
 kind: AppProject
 metadata:

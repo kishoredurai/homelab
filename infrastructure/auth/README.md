@@ -1,19 +1,12 @@
 # auth
 
-Needs the k3s stack applied (reads its outputs from remote state). Uses Bitwarden **Secrets Manager** with a machine account token (`BWS_ACCESS_TOKEN` in `.env`).
-
-- Secrets Manager secrets -> Kubernetes Secrets (looked up by key, must be in the homelab project)
-- kubeconfig and Argo CD admin password saved back to the project
-
-`terraform.tfvars` (gitignored):
+Creates Kubernetes Secrets from Bitwarden Secrets Manager (via `modules/bitwarden`, by secret ID). Each Secret waits for its namespace (created by Argo CD).
 
 ```hcl
-bitwarden_project_id = "<project ID>"
-
 app_secrets = {
   vaultwarden-admin = {
     namespace = "vaultwarden"
-    data      = { ADMIN_TOKEN = "vaultwarden-admin-token" }
+    data      = { ADMIN_TOKEN = "<secret ID>" }
   }
 }
 ```
@@ -21,3 +14,32 @@ app_secrets = {
 ```bash
 make apply-auth
 ```
+
+<!-- BEGIN_TF_DOCS -->
+## Providers
+
+| Name | Version |
+| ---- | ------- |
+| kubernetes | 3.6.0 |
+| local | 2.9.1 |
+| terraform | n/a |
+
+## Modules
+
+| Name | Source | Version |
+| ---- | ------ | ------- |
+| bitwarden | ../modules/bitwarden | n/a |
+
+## Inputs
+
+| Name | Description | Type | Default | Required |
+| ---- | ----------- | ---- | ------- | :------: |
+| bitwarden\_project | Name of the Bitwarden Secrets Manager project holding the secrets | `string` | n/a | yes |
+| app\_secrets | Kubernetes Secrets, keyed by Secret name | <pre>map(object({<br/>    namespace = string<br/>    data      = map(string) # Kubernetes key => Secrets Manager secret ID<br/>  }))</pre> | `{}` | no |
+
+## Outputs
+
+| Name | Description |
+| ---- | ----------- |
+| secrets | Kubernetes Secrets created |
+<!-- END_TF_DOCS -->

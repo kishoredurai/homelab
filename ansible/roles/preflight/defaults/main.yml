@@ -1,4 +1,3 @@
-# Must resolve and answer over HTTPS for the rest of the setup to work
 preflight_urls:
   - https://archive.ubuntu.com
   - https://get.k3s.io

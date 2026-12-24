@@ -1,7 +1,6 @@
-# The server's own subnet, e.g. 192.168.1.0/24
 firewall_lan_cidr: "{{ ansible_default_ipv4.network }}/{{ ansible_default_ipv4.prefix }}"
 
-# k3s defaults; pods and services must reach the host (API server, kubelet)
+# Pods and services must reach the host (API server, kubelet)
 firewall_k3s_cidrs:
   - 10.42.0.0/16 # pods
   - 10.43.0.0/16 # services
@@ -14,5 +13,4 @@ firewall_rules:
   - { port: "5353", proto: udp, from: "{{ firewall_lan_cidr }}", comment: mDNS (Home Assistant discovery) }
   - { port: "1900", proto: udp, from: "{{ firewall_lan_cidr }}", comment: SSDP (Home Assistant discovery) }
 
-# Openings for later apps (same format as firewall_rules)
 firewall_extra_rules: []

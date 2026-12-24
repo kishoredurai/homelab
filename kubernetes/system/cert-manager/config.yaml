@@ -1,7 +1,7 @@
 name: cert-manager
 namespace: cert-manager
 clusterResources: true
-extraManifests: false # set true once manifests/ has a ClusterIssuer
+extraManifests: false
 chart:
   repoURL: https://charts.jetstack.io
   name: cert-manager

@@ -1,7 +1,4 @@
-# Files excluded from the GitOps source artifact (gitignore syntax).
-# Read by Flux's source-controller; Argo CD ignores this file and only reads
-# the paths its Applications point at (kubernetes/...).
-# Only kubernetes/ is meant to be synced to the cluster.
+# Read by Flux only; Argo CD ignores this file
 
 # OpenTofu / Ansible
 infrastructure/

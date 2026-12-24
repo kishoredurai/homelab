@@ -4,7 +4,7 @@ domain: "https://vault.home.example.com"
 signupsAllowed: true
 invitationsAllowed: false
 
-# Created by infrastructure/auth from Bitwarden Secrets Manager key "vaultwarden-admin-token"
+# Created by infrastructure/auth from Bitwarden Secrets Manager
 adminToken:
   existingSecret: vaultwarden-admin
   existingSecretKey: ADMIN_TOKEN
@@ -17,7 +17,6 @@ storage:
     keepPvc: true
     accessMode: ReadWriteOnce
 
-# TLS is terminated by Traefik's default certificate on the websecure entrypoint
 ingress:
   enabled: true
   class: traefik
