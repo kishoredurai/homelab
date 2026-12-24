@@ -1,13 +1,13 @@
 - name: Check for a default route
   ansible.builtin.assert:
     that:
-      - ansible_default_ipv4.address is defined
-      - ansible_default_ipv4.gateway is defined
+      - ansible_facts['default_ipv4'].address is defined
+      - ansible_facts['default_ipv4'].gateway is defined
     fail_msg: No default IPv4 route. Check the cable/Wi-Fi and DHCP on the server.
     quiet: true
 
 - name: Ping the gateway
-  ansible.builtin.command: "ping -c 3 -W 2 {{ ansible_default_ipv4.gateway }}"
+  ansible.builtin.command: "ping -c 3 -W 2 {{ ansible_facts['default_ipv4'].gateway }}"
   changed_when: false
 
 - name: Resolve DNS
@@ -26,8 +26,8 @@
 - name: Network summary
   ansible.builtin.debug:
     msg:
-      - "Interface: {{ ansible_default_ipv4.interface }}"
-      - "Address:   {{ ansible_default_ipv4.address }}/{{ ansible_default_ipv4.prefix }}"
-      - "Gateway:   {{ ansible_default_ipv4.gateway }}"
-      - "DNS:       {{ ansible_dns.nameservers | default([]) | join(', ') }}"
+      - "Interface: {{ ansible_facts['default_ipv4'].interface }}"
+      - "Address:   {{ ansible_facts['default_ipv4'].address }}/{{ ansible_facts['default_ipv4'].prefix }}"
+      - "Gateway:   {{ ansible_facts['default_ipv4'].gateway }}"
+      - "DNS:       {{ ansible_facts['dns'].nameservers | default([]) | join(', ') }}"
       - "Keep this address fixed with a DHCP reservation on the router."

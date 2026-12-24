@@ -10,6 +10,7 @@ export
 TOFU        := tofu
 INFRA_DIR   := infrastructure
 ANSIBLE_DIR := ansible
+export PYTHONWARNINGS := ignore:DSA is deprecated
 STACKS      := k3s argocd auth
 TF_DOCS_DIRS := $(addprefix $(INFRA_DIR)/,$(STACKS)) $(shell find $(INFRA_DIR)/modules -mindepth 1 -maxdepth 1 -type d)
 PLATFORMS   := darwin_arm64 darwin_amd64 linux_amd64 linux_arm64

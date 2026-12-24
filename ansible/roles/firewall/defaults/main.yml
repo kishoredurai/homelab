@@ -1,4 +1,4 @@
-firewall_lan_cidr: "{{ ansible_default_ipv4.network }}/{{ ansible_default_ipv4.prefix }}"
+firewall_lan_cidr: "{{ ansible_facts['default_ipv4'].network }}/{{ ansible_facts['default_ipv4'].prefix }}"
 
 # Pods and services must reach the host (API server, kubelet)
 firewall_k3s_cidrs:

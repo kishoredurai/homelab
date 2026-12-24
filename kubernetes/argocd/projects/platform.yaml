@@ -3,6 +3,9 @@ kind: AppProject
 metadata:
   name: platform
   namespace: argocd
+  annotations:
+    # Must exist before the onboarding ApplicationSet (wave -1) that uses it
+    argocd.argoproj.io/sync-wave: "-2"
 spec:
   description: Platform resources managed by the onboarding ApplicationSet
   sourceRepos:

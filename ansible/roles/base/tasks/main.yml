@@ -34,6 +34,12 @@
     msg: Updates need a reboot. Run `sudo reboot` or set base_reboot_if_required=true.
   when: base_reboot_required.stat.exists and not base_reboot_if_required
 
+- name: Create the systemd-resolved drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/resolved.conf.d
+    state: directory
+    mode: "0755"
+
 # Frees port 53 for AdGuard Home later
 - name: Disable the systemd-resolved stub listener
   ansible.builtin.copy:
