@@ -7,7 +7,7 @@ variable "domain" {
 variable "gitops_repo_url" {
   description = "Git repo the root app syncs"
   type        = string
-  default     = "https://github.com/KishoreD27/homelab.git"
+  default     = "https://github.com/kishoredurai/homelab.git"
 }
 
 variable "gitops_revision" {

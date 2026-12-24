@@ -248,7 +248,7 @@ Mark a false positive with a trailing `# gitleaks:allow` comment.
 
 ## TODO
 
-- [ ] Create the remote git repo; replace `https://github.com/KishoreD27/homelab.git` if different
+- [ ] Create the remote git repo; replace `https://github.com/kishoredurai/homelab.git` if different
 - [ ] Choose a domain, replace `home.example.com`, add wildcard DNS record to the server IP
 - [ ] cert-manager ClusterIssuer (DNS-01, token via Bitwarden) + wildcard cert as Traefik default
 - [ ] Protect the Traefik dashboard (basic auth middleware)

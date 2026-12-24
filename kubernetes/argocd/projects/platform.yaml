@@ -6,7 +6,7 @@ metadata:
 spec:
   description: Platform resources managed by the onboarding ApplicationSet
   sourceRepos:
-    - https://github.com/KishoreD27/homelab.git
+    - https://github.com/kishoredurai/homelab.git
   destinations:
     - server: https://kubernetes.default.svc
       namespace: "*"

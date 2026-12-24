@@ -45,7 +45,7 @@ Each app folder has `config.yaml` (name, namespace, chart, `clusterResources`, `
 - Every `config.yaml` must define all fields (`name`, `namespace`, `clusterResources`, `extraManifests`, `chart.repoURL`, `chart.name`, `chart.version`); the ApplicationSets use `missingkey=error`.
 - Resources in `manifests/` that depend on CRDs from the same app need `argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true`.
 - Don't point the Bitwarden provider at the in-cluster Vaultwarden; bootstrap secrets must live outside the cluster.
-- The git repo URL `https://github.com/KishoreD27/homelab.git` is hardcoded in `kubernetes/argocd/`; update all occurrences together.
+- The git repo URL `https://github.com/kishoredurai/homelab.git` is hardcoded in `kubernetes/argocd/`; update all occurrences together.
 
 ## Checks before finishing
 

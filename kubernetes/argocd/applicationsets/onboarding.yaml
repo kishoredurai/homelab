@@ -10,7 +10,7 @@ spec:
   goTemplateOptions: ["missingkey=error"]
   generators:
     - git:
-        repoURL: https://github.com/KishoreD27/homelab.git
+        repoURL: https://github.com/kishoredurai/homelab.git
         revision: HEAD
         files:
           - path: kubernetes/system/*/config.yaml
@@ -21,7 +21,7 @@ spec:
     spec:
       project: platform
       source:
-        repoURL: https://github.com/KishoreD27/homelab.git
+        repoURL: https://github.com/kishoredurai/homelab.git
         targetRevision: HEAD
         path: kubernetes/charts/onboarding
         helm:
@@ -32,7 +32,7 @@ spec:
             clusterResources: {{ .clusterResources }}
             sourceRepos:
               - {{ .chart.repoURL }}
-              - https://github.com/KishoreD27/homelab.git
+              - https://github.com/kishoredurai/homelab.git
       destination:
         server: https://kubernetes.default.svc
         namespace: argocd

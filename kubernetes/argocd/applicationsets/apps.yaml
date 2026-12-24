@@ -8,7 +8,7 @@ spec:
   goTemplateOptions: ["missingkey=error"]
   generators:
     - git:
-        repoURL: https://github.com/KishoreD27/homelab.git
+        repoURL: https://github.com/kishoredurai/homelab.git
         revision: HEAD
         files:
           - path: kubernetes/system/*/config.yaml
@@ -43,11 +43,11 @@ spec:
             releaseName: '{{ .name }}'
             valueFiles:
               - '$values/{{ .path.path }}/values.yaml'
-        - repoURL: https://github.com/KishoreD27/homelab.git
+        - repoURL: https://github.com/kishoredurai/homelab.git
           targetRevision: HEAD
           ref: values
       {{- if .extraManifests }}
-        - repoURL: https://github.com/KishoreD27/homelab.git
+        - repoURL: https://github.com/kishoredurai/homelab.git
           targetRevision: HEAD
           path: '{{ .path.path }}/manifests'
       {{- end }}
