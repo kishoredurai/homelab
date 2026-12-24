@@ -6,15 +6,11 @@ firewall_k3s_cidrs:
   - 10.42.0.0/16 # pods
   - 10.43.0.0/16 # services
 
-firewall_tailnet_cidr: 100.64.0.0/10
-
 firewall_rules:
   - { port: "22", proto: tcp, from: any, comment: SSH }
   - { port: "80", proto: tcp, from: any, comment: Traefik HTTP }
   - { port: "443", proto: tcp, from: any, comment: Traefik HTTPS }
   - { port: "6443", proto: tcp, from: "{{ firewall_lan_cidr }}", comment: k3s API (LAN) }
-  - { port: "6443", proto: tcp, from: "{{ firewall_tailnet_cidr }}", comment: k3s API (Tailscale) }
-  - { port: "41641", proto: udp, from: any, comment: Tailscale direct connections }
   - { port: "5353", proto: udp, from: "{{ firewall_lan_cidr }}", comment: mDNS (Home Assistant discovery) }
   - { port: "1900", proto: udp, from: "{{ firewall_lan_cidr }}", comment: SSDP (Home Assistant discovery) }
 

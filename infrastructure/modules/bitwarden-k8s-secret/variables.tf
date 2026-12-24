@@ -4,26 +4,18 @@ variable "name" {
 }
 
 variable "namespace" {
-  description = "Namespace to create the Secret in (must already exist)"
+  description = "Namespace to create the Secret in (created by Argo CD onboarding)"
   type        = string
 }
 
-variable "bitwarden_item" {
-  description = "Name of the Bitwarden login item to read (must match exactly one item)"
+variable "project_id" {
+  description = "Bitwarden Secrets Manager project every secret must belong to"
   type        = string
 }
 
 variable "data" {
-  description = <<-EOT
-    Secret keys mapped to where the value comes from in the Bitwarden item:
-    "username", "password", "notes", or "field:<custom field name>".
-  EOT
+  description = "Kubernetes Secret key => Bitwarden Secrets Manager secret key (name)"
   type        = map(string)
-
-  validation {
-    condition     = alltrue([for src in values(var.data) : contains(["username", "password", "notes"], src) || startswith(src, "field:")])
-    error_message = "Each value must be username, password, notes or field:<name>."
-  }
 }
 
 variable "static_data" {
@@ -48,7 +40,7 @@ variable "kubeconfig_path" {
 }
 
 variable "wait_timeout" {
-  description = "How long to wait for the namespace (created by Argo CD onboarding)"
+  description = "How long to wait for the namespace"
   type        = string
   default     = "15m"
 }

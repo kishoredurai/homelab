@@ -15,17 +15,17 @@ module "gitops_repo" {
 
   name            = "gitops-repo"
   namespace       = "argocd"
-  bitwarden_item  = var.gitops_repo.bitwarden_item
+  project_id      = data.bitwarden_project.homelab.id
   kubeconfig_path = local_sensitive_file.kubeconfig.filename
   labels          = { "argocd.argoproj.io/secret-type" = "repository" }
 
   static_data = {
-    type = "git"
-    url  = var.gitops_repo.url
+    type     = "git"
+    url      = var.gitops_repo.url
+    username = var.gitops_repo.username
   }
   data = {
-    username = "username"
-    password = "password" # gitleaks:allow (Bitwarden field name, not a secret)
+    password = var.gitops_repo.token_secret # gitleaks:allow (secret name, not a secret)
   }
 }
 
@@ -35,35 +35,22 @@ module "app_secrets" {
 
   name            = each.key
   namespace       = each.value.namespace
-  bitwarden_item  = each.value.bitwarden_item
+  project_id      = data.bitwarden_project.homelab.id
   kubeconfig_path = local_sensitive_file.kubeconfig.filename
   data            = each.value.data
-}
-
-# ---------------------------------------------------------------------------
-# Remote access
-# ---------------------------------------------------------------------------
-
-module "tailscale" {
-  source = "../modules/tailscale"
-
-  server_ip            = local.k3s.server_ip
-  ssh_user             = local.k3s.ssh_user
-  ssh_private_key_path = local.k3s.ssh_private_key_path
-  hostname             = var.tailscale.hostname
-  tags                 = var.tailscale.tags
-  advertise_routes     = coalesce(var.tailscale.advertise_routes, ["${local.k3s.server_ip}/32"])
 }
 
 # ---------------------------------------------------------------------------
 # Cluster -> Bitwarden (so access survives losing this laptop)
 # ---------------------------------------------------------------------------
 
-resource "bitwarden_item_secure_note" "kubeconfig" {
+resource "bitwarden_secret" "kubeconfig" {
   count = var.store_cluster_credentials ? 1 : 0
 
-  name  = "homelab/kubeconfig"
-  notes = local.k3s.kubeconfig
+  project_id = data.bitwarden_project.homelab.id
+  key        = "homelab-kubeconfig"
+  value      = local.k3s.kubeconfig
+  note       = "k3s admin kubeconfig. Managed by infrastructure/auth."
 }
 
 # Argo CD is installed asynchronously by k3s's helm-controller
@@ -86,16 +73,17 @@ data "kubernetes_secret_v1" "argocd_initial_admin" {
   depends_on = [terraform_data.argocd_initial_admin]
 }
 
-resource "bitwarden_item_login" "argocd_admin" {
+resource "bitwarden_secret" "argocd_admin_password" {
   count = var.store_cluster_credentials ? 1 : 0
 
-  name     = "homelab/argocd-admin"
-  username = "admin"
-  password = try(data.kubernetes_secret_v1.argocd_initial_admin[0].data["password"], null)
+  project_id = data.bitwarden_project.homelab.id
+  key        = "homelab-argocd-admin-password"
+  value      = try(data.kubernetes_secret_v1.argocd_initial_admin[0].data["password"], "")
+  note       = "Argo CD 'admin' password. Managed by infrastructure/auth."
 
   lifecycle {
     # Argo CD's initial secret is meant to be deleted after first login;
     # keep whatever was saved first.
-    ignore_changes = [password]
+    ignore_changes = [value]
   }
 }

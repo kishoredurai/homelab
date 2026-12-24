@@ -16,7 +16,6 @@ ansible/
 # Repo tooling and docs
 .github/
 .gitleaks.toml
-.pre-commit-config.yaml
 .cursorignore
 Makefile
 *.md

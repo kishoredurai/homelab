@@ -1,23 +1,19 @@
 # auth
 
-Needs the k3s stack applied (reads its outputs from remote state).
+Needs the k3s stack applied (reads its outputs from remote state). Uses Bitwarden **Secrets Manager** with a machine account token (`BWS_ACCESS_TOKEN` in `.env`).
 
-- Tailscale on the server, subnet route approved
-- Bitwarden items -> Kubernetes Secrets
-- kubeconfig and Argo CD admin password saved to Bitwarden
+- Secrets Manager secrets -> Kubernetes Secrets (looked up by key, must be in the homelab project)
+- kubeconfig and Argo CD admin password saved back to the project
 
 `terraform.tfvars` (gitignored):
 
 ```hcl
-tailscale = {
-  bitwarden_item = "homelab/tailscale-oauth"
-}
+bitwarden_project_id = "<project ID>"
 
 app_secrets = {
   vaultwarden-admin = {
-    namespace      = "vaultwarden"
-    bitwarden_item = "homelab/vaultwarden-admin"
-    data           = { ADMIN_TOKEN = "password" }
+    namespace = "vaultwarden"
+    data      = { ADMIN_TOKEN = "vaultwarden-admin-token" }
   }
 }
 ```

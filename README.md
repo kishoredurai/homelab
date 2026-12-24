@@ -21,12 +21,11 @@ homelab/
 │   │   ├── terraform.tfvars         #    values
 │   │   ├── manifests/               #    Argo CD HelmChart + root Application
 │   │   └── .terraform.lock.hcl
-│   ├── auth/                        # 3. OpenTofu stack: Tailscale, Bitwarden <-> cluster secrets
+│   ├── auth/                        # 3. OpenTofu stack: Bitwarden <-> cluster secrets
 │   │   ├── terraform.tfvars         #    values
 │   │   └── .terraform.lock.hcl
 │   └── modules/
 │       ├── k3s/                     # k3s install, kubeconfig over SSH
-│       ├── tailscale/               # Tailscale on the host as subnet router
 │       └── bitwarden-k8s-secret/    # Bitwarden login item -> Kubernetes Secret
 └── kubernetes/                      # everything Argo CD syncs
     ├── argocd/
@@ -56,8 +55,7 @@ k3s stack ──► k3s ──► (k3s helm-controller) Argo CD + root app
                           ├── ApplicationSet "onboarding" ─► onboarding-<app> ─► Namespace + AppProject
                           └── ApplicationSet "apps"       ─► <app>            ─► chart + values (+ manifests)
 
-auth stack ──► Tailscale on the host (join + approve route)
-           ├─► reads Bitwarden ──► Kubernetes Secrets (argocd repo creds, app secrets)
+auth stack ──► reads Bitwarden ──► Kubernetes Secrets (argocd repo creds, app secrets)
            └─► writes kubeconfig + Argo CD admin password back to Bitwarden
 ```
 
@@ -70,7 +68,6 @@ auth stack ──► Tailscale on the host (join + approve route)
 | Argo CD + root app | k3s helm-controller, from manifests OpenTofu copies to the server |
 | Traefik (ingress, the only entry point), cert-manager | Argo CD (`kubernetes/system/`) |
 | Apps | Argo CD (`kubernetes/apps/`) |
-| Tailscale (remote access) | OpenTofu (`infrastructure/auth` → `modules/tailscale`, on the host over SSH) |
 | Secrets | OpenTofu (`infrastructure/auth`), values from Bitwarden |
 
 k3s's built-in Traefik and ServiceLB are disabled. Traefik is deployed by Argo CD as a DaemonSet that binds ports 80/443 directly on the server (hostPort). No LoadBalancer Services are used.
@@ -110,39 +107,17 @@ Replace `home.example.com` with your domain in `infrastructure/k3s/terraform.tfv
 |---|---|---|
 | 22/tcp | any | SSH |
 | 80, 443/tcp | any | Traefik |
-| 6443/tcp | LAN, tailnet (100.64.0.0/10) | k3s API (`kubectl`) |
-| 41641/udp | any | Tailscale direct connections |
+| 6443/tcp | LAN | k3s API (`kubectl`) |
 | 5353/udp, 1900/udp | LAN | mDNS / SSDP for Home Assistant discovery |
 | all | 10.42.0.0/16, 10.43.0.0/16 | k3s pods and services reaching the host |
 
-The router doesn't forward any of these from the internet, so "any" means LAN + tailnet in practice. Add ports for later apps with `firewall_extra_rules` in `ansible/inventory/group_vars/homelab.yml`.
+The router doesn't forward any of these from the internet, so "any" means LAN in practice. Add ports for later apps with `firewall_extra_rules` in `ansible/inventory/group_vars/homelab.yml`.
 
 Adding a new app's hostname: enable the chart's Ingress with `ingressClassName: traefik` and host `<app>.home.example.com`, no TLS block needed.
 
-### Remote access (Tailscale)
+### Remote access
 
-The auth stack installs Tailscale on the server over SSH (on the host, not in Kubernetes), advertises `<server_ip>/32` as a subnet route and approves it through the Tailscale API. Away from home, with Tailscale on, the same URLs work:
-
-```
-phone (mobile data, Tailscale on)
-  DNS: vault.home.example.com -> 192.168.1.50   (same record as at home)
-  192.168.1.50 is routed through the tailnet to the server -> Traefik -> app
-```
-
-At home nothing changes, and devices without Tailscale (TVs, guests) keep working over the LAN. `kubectl` works remotely too, since it talks to `192.168.1.50:6443`.
-
-One-time setup in the Tailscale admin console:
-
-1. Access controls: allow the tag to be used:
-   ```json
-   "tagOwners": { "tag:homelab": ["autogroup:admin"] }
-   ```
-2. Settings → OAuth clients → Generate, with write scopes `auth_keys`, `devices:core`, `devices:routes` and tag `tag:homelab`.
-3. Save it in Bitwarden as login `homelab/tailscale-oauth` (username = client ID, password = client secret).
-
-The join key is single-use and expires after an hour; tagged devices don't expire. To re-join after reinstalling the OS: `cd infrastructure/auth && tofu apply -replace=module.tailscale.tailscale_tailnet_key.server`.
-
-Linux clients need `tailscale up --accept-routes`; macOS, Windows, iOS and Android accept routes automatically. If a remote network uses the same subnet as home, the `/32` route still wins for the server's IP.
+Not set up yet; services are reachable from the LAN only. Tailscale (server as a subnet router) is the planned option.
 
 ### Non-HTTP services
 
@@ -156,9 +131,7 @@ Non-HTTP services (AdGuard DNS on 53, MQTT on 1883) need their own Traefik entry
   ```bash
   gcloud auth application-default login   # sign in with the account that owns the bucket
   ```
-- Bitwarden account on **bitwarden.com** (or any instance outside this cluster). The in-cluster Vaultwarden can't be the source for secrets the cluster needs to rebuild itself.
-- Bitwarden personal API key: Settings → Security → Keys → API Key
-- Tailscale (see [Remote access](#remote-access-tailscale)): tag owner in the tailnet policy, OAuth client stored in Bitwarden
+- Bitwarden **Secrets Manager** (bitwarden.com; the free plan is enough): an organization with a project (e.g. `homelab`) and a machine account with **read/write** access to it. Put the machine account's access token in `.env` as `BWS_ACCESS_TOKEN` and the project ID in `infrastructure/auth/terraform.tfvars`. Don't use the in-cluster Vaultwarden for this: the cluster must be rebuildable from it.
 
 ## State
 
@@ -186,10 +159,7 @@ Values files are gitignored (including `*.example`). Each folder's README shows 
 
 ```bash
 TF_VAR_state_passphrase=<at least 16 chars>
-BW_EMAIL=<you@example.com>
-BW_PASSWORD=<master password>
-BW_CLIENTID=<user.xxxx>
-BW_CLIENTSECRET=<client secret>
+BWS_ACCESS_TOKEN=<Bitwarden Secrets Manager machine account token>
 ```
 
 ```bash
@@ -202,9 +172,9 @@ make apply            # host (Ansible) -> k3s -> auth
 | `make host-bootstrap` | First Ansible run with the server password: creates/installs the SSH key, passwordless sudo | `ansible/inventory/` |
 | `make host` | Ansible: connectivity checks, OS upgrade + auto security updates, DNS stub off, sysctls, firewall | `ansible/inventory/` |
 | `make apply-k3s` | k3s install, kubeconfig, Argo CD bootstrap | `infrastructure/k3s/terraform.tfvars` |
-| `make apply-auth` | Tailscale, Bitwarden secrets into the cluster, credentials back to Bitwarden | `infrastructure/auth/terraform.tfvars` |
+| `make apply-auth` | Bitwarden secrets into the cluster, credentials back to Bitwarden | `infrastructure/auth/terraform.tfvars` |
 
-**Fixed IP:** add a DHCP reservation for the server on the router, and use that address for `ansible_host` and `server_ip`. Ansible's preflight role prints the server's current address, gateway and DNS, and fails early if the gateway, DNS or HTTPS to the package/k3s/Tailscale hosts doesn't work.
+**Fixed IP:** add a DHCP reservation for the server on the router, and use that address for `ansible_host` and `server_ip`. Ansible's preflight role prints the server's current address, gateway and DNS, and fails early if the gateway, DNS or HTTPS to the package/k3s hosts doesn't work.
 
 **Updates:** `make host` runs a full `apt dist-upgrade`; between runs, unattended-upgrades installs security updates. If an update needs a reboot, Ansible says so; set `base_reboot_if_required: true` to reboot automatically.
 
@@ -220,23 +190,24 @@ The secrets wait for their namespaces (`kubectl wait --for=create`, 15 min timeo
 | `make fmt` / `make validate` | format / validate stacks + playbook syntax |
 | `make scan` | gitleaks over history and working tree |
 
-Argo CD UI: https://argocd.home.example.com (admin / Bitwarden `homelab/argocd-admin`). Before DNS and Traefik are up:
+Argo CD UI: https://argocd.home.example.com (admin / Bitwarden secret `homelab-argocd-admin-password`). Before DNS and Traefik are up:
 
 ```bash
 kubectl -n argocd port-forward svc/argocd-server 8080:80   # http://localhost:8080
 ```
 
-## Bitwarden items
+## Bitwarden secrets
 
-| Item (login) | Used for | Fields |
+All in the Secrets Manager project, looked up by key:
+
+| Key | Used for | Written by |
 |---|---|---|
-| `homelab/vaultwarden-admin` | Vaultwarden admin token | password = token (Argon2 hash recommended) |
-| `homelab/github-gitops` | Argo CD repo access (private repo only) | username, password = access token |
-| `homelab/tailscale-oauth` | auth stack: Tailscale provider (join key, route approval) | username = OAuth client ID, password = client secret |
-| `homelab/kubeconfig` | written by `auth` (secure note) | |
-| `homelab/argocd-admin` | written by `auth` | |
+| `vaultwarden-admin-token` | Vaultwarden admin token (Argon2 hash recommended) | you |
+| `github-gitops-token` | Argo CD repo access (private repo only) | you |
+| `homelab-kubeconfig` | k3s admin kubeconfig | auth stack |
+| `homelab-argocd-admin-password` | Argo CD `admin` password | auth stack |
 
-Item names must match exactly one item. Map keys with `username`, `password`, `notes` or `field:<custom field>`.
+Keys must be unique among the secrets the machine account can see.
 
 ## Adding an app
 
@@ -252,7 +223,7 @@ Item names must match exactly one item. Map keys with `username`, `password`, `n
      version: 1.2.3
    ```
 2. Create `values.yaml` next to it.
-3. If it needs secrets, add a Bitwarden item and an entry in `infrastructure/auth/terraform.tfvars` under `app_secrets`.
+3. If it needs secrets, add them to the Bitwarden project and an entry in `infrastructure/auth/terraform.tfvars` under `app_secrets`.
 4. Commit and push, then `make apply-auth` if secrets were added.
 
 On first sync the app may briefly show "project not found" until its AppProject exists; it resolves on the next reconcile.
@@ -270,12 +241,10 @@ On first sync the app may briefly show "project not found" until its AppProject 
 
 ## Secret scanning
 
-[gitleaks](https://github.com/gitleaks/gitleaks) runs on every commit (pre-commit) and in CI (`.github/workflows/gitleaks.yml`). `.gitleaks.toml` extends the default rules with kubeconfig, Bitwarden and state-passphrase checks.
+[gitleaks](https://github.com/gitleaks/gitleaks) runs in CI on every push and pull request (`.github/workflows/gitleaks.yml`). `.gitleaks.toml` extends the default rules with kubeconfig, Bitwarden, state-passphrase and Tailscale key checks (kept for when Tailscale is added).
 
 ```bash
-brew install gitleaks pre-commit
-pre-commit install                          # scan staged changes on each commit
-gitleaks git --config .gitleaks.toml        # scan full history
+make scan                                   # scan history + working tree locally
 ```
 
 Mark a false positive with a trailing `# gitleaks:allow` comment.

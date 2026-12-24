@@ -1,5 +1,5 @@
 # bitwarden-k8s-secret module
 
-Reads one Bitwarden login item and creates a Kubernetes Secret. Waits for the namespace (created by Argo CD).
+Looks up Bitwarden Secrets Manager secrets by key and creates one Kubernetes Secret. Fails if a secret isn't in `project_id`. Waits for the namespace (created by Argo CD).
 
-`data` maps secret keys to `username`, `password`, `notes` or `field:<name>`.
+`data` maps Kubernetes keys to Secrets Manager keys, e.g. `{ ADMIN_TOKEN = "vaultwarden-admin-token" }`.

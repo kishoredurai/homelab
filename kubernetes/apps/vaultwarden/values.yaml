@@ -4,7 +4,7 @@ domain: "https://vault.home.example.com"
 signupsAllowed: true
 invitationsAllowed: false
 
-# Created by infrastructure/auth from Bitwarden item "homelab/vaultwarden-admin"
+# Created by infrastructure/auth from Bitwarden Secrets Manager key "vaultwarden-admin-token"
 adminToken:
   existingSecret: vaultwarden-admin
   existingSecretKey: ADMIN_TOKEN

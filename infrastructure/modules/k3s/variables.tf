@@ -19,7 +19,7 @@ variable "k3s_version" {
 }
 
 variable "extra_tls_sans" {
-  description = "Extra API server SANs, e.g. Tailscale IP / MagicDNS name"
+  description = "Extra API server SANs (hostnames/IPs kubectl may use)"
   type        = list(string)
   default     = []
 }

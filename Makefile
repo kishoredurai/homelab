@@ -1,6 +1,6 @@
 # Single entry point for the homelab.
 #
-#   make apply        # host (Ansible) -> k3s (OpenTofu) -> auth (OpenTofu, incl. Tailscale)
+#   make apply        # host (Ansible) -> k3s (OpenTofu) -> auth (OpenTofu)
 #   make help
 #
 # Values:  ansible/inventory/{hosts.yml,group_vars/homelab.yml}

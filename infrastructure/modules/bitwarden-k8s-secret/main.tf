@@ -1,24 +1,14 @@
-data "bitwarden_item_login" "this" {
-  search = var.bitwarden_item
-}
+# One lookup per value, by secret key (name) in Bitwarden Secrets Manager
+data "bitwarden_secret" "this" {
+  for_each = var.data
 
-locals {
-  item = data.bitwarden_item_login.this
+  key = each.value
 
-  builtin = {
-    username = local.item.username
-    password = local.item.password
-    notes    = local.item.notes
-  }
-
-  fields = {
-    for f in local.item.field : f.name => (f.hidden != null && f.hidden != "" ? f.hidden : f.text)
-  }
-
-  data = {
-    for key, src in var.data : key => (
-      startswith(src, "field:") ? local.fields[trimprefix(src, "field:")] : local.builtin[src]
-    )
+  lifecycle {
+    postcondition {
+      condition     = self.project_id == var.project_id
+      error_message = "Bitwarden secret \"${each.value}\" is not in the homelab project."
+    }
   }
 }
 
@@ -42,7 +32,10 @@ resource "kubernetes_secret_v1" "this" {
   }
 
   type = var.type
-  data = merge(var.static_data, local.data)
+  data = merge(
+    var.static_data,
+    { for k, s in data.bitwarden_secret.this : k => s.value },
+  )
 
   depends_on = [terraform_data.namespace]
 }
