@@ -84,6 +84,7 @@ laptop/phone ──DNS──► *.home.kshlab.xyz = 192.168.1.34 (server)
 | Vaultwarden | https://vault.home.kshlab.xyz |
 | Home Assistant | https://ha.home.kshlab.xyz |
 | Jellyfin | https://jellyfin.home.kshlab.xyz |
+| qBittorrent | https://qbittorrent.home.kshlab.xyz |
 
 Replace `home.kshlab.xyz` with your domain in `infrastructure/k3s/terraform.tfvars` (`domain`) and in the app `values.yaml` files.
 

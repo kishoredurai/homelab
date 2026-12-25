@@ -76,3 +76,12 @@
     opts: defaults,nofail
     state: mounted
   when: base_media_disk_uuid | length > 0
+
+# Jellyfin reads it (hostPath, read-only); the SSH user copies media in
+- name: Media directory
+  ansible.builtin.file:
+    path: "{{ base_media_mount_point }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0755"

@@ -1,0 +1,10 @@
+name: qbittorrent
+namespace: qbittorrent
+createNamespace: true
+extraNamespaces: []
+clusterResources: false
+extraManifests: false
+chart:
+  repoURL: https://bjw-s-labs.github.io/helm-charts
+  name: app-template
+  version: 5.4.0

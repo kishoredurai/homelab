@@ -3,10 +3,11 @@ persistence:
     enabled: true
     type: pvc
     size: 5Gi
+  # /mnt/media on the server (created by Ansible; the HDD mounts there later)
   media:
     enabled: true
-    type: pvc
-    size: 25Gi
+    type: hostPath
+    hostPath: /mnt/media
   cache:
     enabled: true
     type: pvc
