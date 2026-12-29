@@ -1,0 +1,38 @@
+- name: Check Beszel settings
+  ansible.builtin.assert:
+    that:
+      - beszel_agent_key | length > 0
+      - beszel_agent_hub_url | length > 0
+      - beszel_agent_token | length > 0
+    fail_msg: Set BESZEL_KEY, BESZEL_HUB_URL and BESZEL_TOKEN in .env (from the hub's "Add system" dialog)
+    quiet: true
+
+# Written before the package so its install script doesn't prompt for KEY
+- name: Agent config
+  ansible.builtin.copy:
+    dest: /etc/beszel-agent.conf
+    content: |
+      KEY="{{ beszel_agent_key }}"
+      HUB_URL="{{ beszel_agent_hub_url }}"
+      TOKEN="{{ beszel_agent_token }}"
+      LISTEN={{ beszel_agent_port }}
+      EXTRA_FILESYSTEMS="{{ beszel_agent_extra_filesystems }}"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  notify: Restart beszel-agent
+
+- name: Install beszel-agent {{ beszel_agent_version }}
+  ansible.builtin.apt:
+    deb: "{{ beszel_agent_release }}/beszel-agent_{{ beszel_agent_version }}_linux_{{ beszel_agent_arch }}.deb"
+  vars:
+    beszel_agent_release: https://github.com/henrygd/beszel/releases/download/v{{ beszel_agent_version }}
+    beszel_agent_arch: "{{ beszel_agent_arch_map[ansible_facts['architecture']] }}"
+  notify: Restart beszel-agent
+
+- name: Start beszel-agent
+  ansible.builtin.systemd_service:
+    name: beszel-agent
+    enabled: true
+    state: started

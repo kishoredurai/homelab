@@ -68,20 +68,51 @@
     - { name: fs.inotify.max_user_watches, value: "524288" }
     - { name: fs.inotify.max_user_instances, value: "512" }
 
-- name: Mount the media disk
+- name: Look up the SSH user's uid/gid
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ ansible_user }}"
+
+# exFAT/FAT/NTFS have no Linux owners, so the mount assigns them
+- name: Mount the data disk
   ansible.posix.mount:
     path: "{{ base_media_mount_point }}"
     src: "UUID={{ base_media_disk_uuid }}"
     fstype: "{{ base_media_disk_fstype }}"
-    opts: defaults,nofail
+    opts: "{{ base_media_disk_opts }}{{ base_media_owner_opts if base_media_disk_fstype in ['exfat', 'vfat', 'ntfs3'] else '' }}"
     state: mounted
+  vars:
+    base_media_owner_opts: ",uid={{ ansible_facts['getent_passwd'][ansible_user][1] }},gid={{ ansible_facts['getent_passwd'][ansible_user][2] }},umask=022"
   when: base_media_disk_uuid | length > 0
 
-# Jellyfin reads it (hostPath, read-only); the SSH user copies media in
-- name: Media directory
+- name: Mount extra disks
+  ansible.posix.mount:
+    path: "{{ item.path }}"
+    src: "UUID={{ item.uuid }}"
+    fstype: "{{ item.fstype }}"
+    opts: "{{ item.opts | default('defaults,nofail') }}{{ base_extra_owner_opts if item.fstype in ['exfat', 'vfat', 'ntfs3'] else '' }}"
+    state: mounted
+  loop: "{{ base_extra_disks }}"
+  loop_control:
+    label: "{{ item.path }}"
+  vars:
+    base_extra_owner_opts: ",uid={{ ansible_facts['getent_passwd'][ansible_user][1] }},gid={{ ansible_facts['getent_passwd'][ansible_user][2] }},umask=022"
+
+# Plain folder without a disk; on ext4 the disk's root is owned by the SSH user
+- name: Data directory
   ansible.builtin.file:
     path: "{{ base_media_mount_point }}"
     state: directory
     owner: "{{ ansible_user }}"
     group: "{{ ansible_user }}"
     mode: "0755"
+  when: base_media_disk_uuid | length == 0 or base_media_disk_fstype not in ['exfat', 'vfat', 'ntfs3']
+
+- name: Data folders
+  ansible.builtin.file:
+    path: "{{ base_media_mount_point }}/{{ item }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0755"
+  loop: "{{ base_media_folders }}"

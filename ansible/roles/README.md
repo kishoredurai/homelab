@@ -6,3 +6,4 @@ Run in this order by `site.yml`. Variables are prefixed with the role name; defa
 - [preflight](preflight/) - network checks
 - [base](base/) - updates and host settings
 - [firewall](firewall/) - ufw
+- [beszel_agent](beszel_agent/) - Beszel monitoring agent

@@ -8,6 +8,7 @@ Configures the server's OS. Runs before the OpenTofu stacks.
 | `preflight` | Checks gateway, DNS and HTTPS (read-only) |
 | `base` | OS upgrade, auto security updates, sysctls, media disk |
 | `firewall` | ufw: deny incoming except needed ports |
+| `beszel_agent` | Beszel monitoring agent, connected to your hub |
 
 ```bash
 make host             # SSH password from SSH_PASSWORD in .env

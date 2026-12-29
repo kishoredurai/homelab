@@ -1,0 +1,12 @@
+beszel_agent_version: 0.21.2
+# From the hub's "Add system" dialog; set in .env (surrounding quotes are stripped:
+# make keeps them as part of the value)
+beszel_agent_key: "{{ lookup('ansible.builtin.env', 'BESZEL_KEY') | trim | regex_replace('^[\"\\']+|[\"\\']+$', '') }}"
+beszel_agent_hub_url: "{{ lookup('ansible.builtin.env', 'BESZEL_HUB_URL') | trim | regex_replace('^[\"\\']+|[\"\\']+$', '') }}"
+beszel_agent_token: "{{ lookup('ansible.builtin.env', 'BESZEL_TOKEN') | trim | regex_replace('^[\"\\']+|[\"\\']+$', '') }}"
+beszel_agent_port: 45876
+# Extra mounts to report disk usage for (comma-separated)
+beszel_agent_extra_filesystems: /mnt/backup
+beszel_agent_arch_map:
+  x86_64: amd64
+  aarch64: arm64

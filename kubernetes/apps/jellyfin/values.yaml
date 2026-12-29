@@ -3,11 +3,11 @@ persistence:
     enabled: true
     type: pvc
     size: 5Gi
-  # /mnt/media on the server (created by Ansible; the HDD mounts there later)
+  # Data disk (ext4, label backup); library: /media/movies
   media:
     enabled: true
     type: hostPath
-    hostPath: /mnt/media
+    hostPath: /mnt/backup
   cache:
     enabled: true
     type: pvc

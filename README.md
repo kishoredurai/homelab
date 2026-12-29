@@ -162,6 +162,9 @@ SSH_HOST=192.168.1.50          # server IP (DHCP reservation)
 SSH_USER=<server user>
 SSH_PASSWORD=<server SSH password>
 BWS_ACCESS_TOKEN=<Bitwarden Secrets Manager machine account token>
+BESZEL_HUB_URL=<https://your-beszel-hub>   # optional: Beszel agent
+BESZEL_KEY="<hub public key>"
+BESZEL_TOKEN=<token>
 ```
 
 ```bash
@@ -255,7 +258,6 @@ Mark a false positive with a trailing `# gitleaks:allow` comment.
 - [ ] Create the remote git repo; replace `https://github.com/kishoredurai/homelab.git` if different
 - [ ] Protect the Traefik dashboard (basic auth middleware)
 - [ ] Home Assistant device integrations (Zigbee/Z-Wave/Matter)
-- [ ] Mount 1 TB HDD at `/mnt/media` (`base_media_disk_uuid` in Ansible group_vars) and switch Jellyfin media to hostPath
 - [ ] Jellyfin iGPU transcoding (`/dev/dri`)
 - [ ] Backups for Vaultwarden and Home Assistant volumes
 - [ ] AdGuard Home

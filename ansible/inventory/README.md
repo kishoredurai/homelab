@@ -14,6 +14,6 @@ The Makefile exports `.env`; when running `ansible-playbook` directly, export th
 
 ```yaml
 base_reboot_if_required: false
-base_media_disk_uuid: ""          # 1 TB HDD, from `lsblk -f`
+base_media_disk_uuid: "85412959-01ad-472c-b359-6245731e91b0"  # data disk (ext4, label backup) at /mnt/backup
 firewall_extra_rules: []          # e.g. { port: "53", proto: udp, from: 192.168.1.0/24, comment: DNS }
 ```

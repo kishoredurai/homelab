@@ -8,6 +8,15 @@ base_packages:
 
 base_reboot_if_required: false
 
+# Data disk (UUID from `lsblk -f`); without it, the mount point is a plain folder
 base_media_disk_uuid: ""
 base_media_disk_fstype: ext4
-base_media_mount_point: /mnt/media
+base_media_disk_opts: defaults,nofail
+base_media_mount_point: /mnt/backup
+base_media_folders:
+  - photos
+  - movies
+  - files
+
+# Other disks to mount, e.g. [{ uuid: "...", fstype: exfat, path: /mnt/usb, opts: "ro,nofail" }]
+base_extra_disks: []

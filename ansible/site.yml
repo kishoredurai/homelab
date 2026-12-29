@@ -10,3 +10,5 @@
       tags: [base]
     - role: firewall
       tags: [firewall]
+    - role: beszel_agent
+      tags: [beszel]
