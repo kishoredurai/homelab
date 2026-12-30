@@ -1,0 +1,33 @@
+# The app itself. No auto-sync: sync it from the Argo CD UI/CLI. No finalizer:
+# removing the app from git leaves its workload and volumes in place.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.name }}
+  namespace: argocd
+  labels:
+    {{- include "app.labels" . | nindent 4 }}
+spec:
+  project: {{ .Values.name }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: {{ .Values.namespace }}
+  sources:
+    - repoURL: {{ .Values.chart.repoURL }}
+      chart: {{ required "chart.name is required" .Values.chart.name }}
+      targetRevision: {{ required "chart.version is required" .Values.chart.version | quote }}
+      helm:
+        releaseName: {{ .Values.name }}
+        valueFiles:
+          - $values/{{ required "path is required" .Values.path }}/values.yaml
+    - repoURL: {{ .Values.gitRepo }}
+      targetRevision: {{ .Values.gitRevision }}
+      ref: values
+    {{- if .Values.extraManifests }}
+    - repoURL: {{ .Values.gitRepo }}
+      targetRevision: {{ .Values.gitRevision }}
+      path: {{ .Values.path }}/manifests
+    {{- end }}
+  syncPolicy:
+    syncOptions:
+      - ServerSideApply=true

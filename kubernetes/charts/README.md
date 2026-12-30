@@ -1,3 +1,3 @@
 # charts
 
-- [onboarding](onboarding/) - Namespace + AppProject for each app
+- [app](app/) - per app: Namespace, AppProject and the Application that deploys the real chart

@@ -1,0 +1,26 @@
+# Set by the system/apps ApplicationSets from <group>/<app>/config.yaml
+
+# App name: AppProject and Application name
+name: ""
+# Namespace the app deploys into
+namespace: ""
+# Create the namespace (false when another app already owns it)
+createNamespace: true
+# Other namespaces the app may deploy into
+extraNamespaces: []
+# Allow cluster-scoped resources (CRDs, ClusterRoles...)
+clusterResources: false
+# Also sync <path>/manifests
+extraManifests: false
+# Repo folder of the app, e.g. kubernetes/apps/jellyfin
+path: ""
+# Upstream Helm chart
+chart:
+  repoURL: ""
+  name: ""
+  version: ""
+# This repo (values.yaml and manifests/)
+gitRepo: https://github.com/kishoredurai/homelab.git
+gitRevision: HEAD
+# Extra labels for the namespace
+namespaceLabels: {}

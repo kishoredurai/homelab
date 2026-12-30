@@ -1,9 +1,9 @@
 # argocd
 
-Synced by the root app (installed by `infrastructure/argocd`).
+Synced by the root app (installed by `infrastructure/argocd`; auto-sync).
 
-- `projects/platform.yaml` - project for onboarding apps
-- `applicationsets/onboarding.yaml` - per app: Namespace + AppProject
-- `applicationsets/apps.yaml` - per app: Helm chart + values
+- `projects/platform.yaml` - project for the wrapper apps
+- `applicationsets/system.yaml` - per `system/<name>/`: app `system-<name>` (auto-sync)
+- `applicationsets/apps.yaml` - per `apps/<name>/`: app `apps-<name>` (auto-sync)
 
-Both ApplicationSets read `system/*/config.yaml` and `apps/*/config.yaml`.
+Each wrapper app renders `charts/app`: Namespace + AppProject + Application `<name>`. The Application `<name>` (the real workload) is synced manually.

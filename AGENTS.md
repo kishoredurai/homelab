@@ -17,12 +17,14 @@ Ansible configures the host (updates, firewall); OpenTofu installs k3s and syncs
 - `infrastructure/modules/k3s/` - k3s install, kubeconfig fetched over SSH
 - `infrastructure/modules/argocd/` - namespace + argo-cd + argocd-apps Helm releases
 - `infrastructure/modules/bitwarden/` - Secrets Manager lookups by secret ID with project-name check; used by auth
-- `kubernetes/argocd/` - root app-of-apps content: AppProjects and ApplicationSets
-- `kubernetes/charts/onboarding/` - Helm chart creating a Namespace + AppProject per app
+- `kubernetes/argocd/` - root app-of-apps content: platform AppProject and the `system` / `apps` ApplicationSets
+- `kubernetes/charts/app/` - Helm chart rendered per app: Namespace + AppProject + Application `<name>` (the real chart)
 - `kubernetes/system/<app>/` - cluster tooling (traefik, cert-manager)
 - `kubernetes/apps/<app>/` - user apps (vaultwarden, home-assistant, jellyfin)
 
-Each app folder has `config.yaml` (name, namespace, chart, `clusterResources`, `extraManifests`), `values.yaml`, and optionally `manifests/`. Both ApplicationSets generate from these files, so the folder is the only thing needed to add an app.
+Each app folder has `config.yaml` (name, namespace, chart, `clusterResources`, `extraManifests`), `values.yaml`, and optionally `manifests/`. `system` generates `system-<name>`, `apps` generates `apps-<name>`; each renders `charts/app`.
+
+Sync policy: only `root` and the `system-*`/`apps-*` wrapper apps auto-sync. The Application `<name>` (the workload) is synced manually and has no finalizer. The ApplicationSets use `preserveResourcesOnDeletion: true`. Keep it that way: renaming or removing generated apps must never delete workloads or volumes.
 
 ## Rules
 
@@ -37,7 +39,7 @@ Each app folder has `config.yaml` (name, namespace, chart, `clusterResources`, `
 - Child modules declare `required_providers` without versions; pin versions only in each stack's `versions.tf`.
 - Ansible: prefix role variables with the role name (`access_*`, `preflight_*`, `base_*`, `firewall_*`); keep `ansible-lint` passing at the production profile.
 - Firewall: open only what's needed. A new port goes in `firewall_rules` (role default) or `firewall_extra_rules` (group_vars), scoped to the LAN unless it must be public. Never remove the SSH rule.
-- Namespaces belong to Argo CD's onboarding chart. Don't create them in OpenTofu.
+- Namespaces belong to Argo CD (`charts/app`, via the `system-*`/`apps-*` wrapper apps). Don't create them in OpenTofu.
 - cert-manager and apps are deployed by Argo CD from `kubernetes/`, not by OpenTofu. k3s's built-in Traefik and ServiceLB are disabled; Traefik (Argo CD, hostPort 80/443) is the only entry point. Don't add LoadBalancer Services, MetalLB or another ingress controller without asking.
 - Expose apps with an Ingress (`ingressClassName: traefik`, host `<app>.<domain>`); TLS comes from Traefik's default cert (Let's Encrypt wildcard `*.home.kshlab.xyz` via cert-manager + Porkbun DNS-01), so no per-app TLS block.
 - **Pin versions** (Helm charts, k3s, providers). Check the upstream source for the current version instead of guessing.
@@ -53,7 +55,7 @@ Each app folder has `config.yaml` (name, namespace, chart, `clusterResources`, `
 tofu fmt -check -recursive infrastructure
 make validate
 ansible-lint ansible
-helm template test kubernetes/charts/onboarding --set name=x,namespace=x,sourceRepos[0]=r
+helm template test kubernetes/charts/app --set name=x,namespace=x,path=kubernetes/apps/x,chart.repoURL=r,chart.name=c,chart.version=1.0.0
 make scan
 ```
 

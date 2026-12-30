@@ -1,0 +1,5 @@
+apiVersion: v2
+name: app
+description: One app's Namespace, AppProject and Argo CD Application (pointing at the app's real chart)
+type: application
+version: 0.2.0

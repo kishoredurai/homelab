@@ -24,7 +24,7 @@ resource "local_sensitive_file" "kubeconfig" {
   file_permission = "0600"
 }
 
-# Namespaces are created by Argo CD's onboarding apps, not OpenTofu
+# Namespaces are created by Argo CD (charts/app), not OpenTofu
 resource "terraform_data" "namespace" {
   for_each = toset([for s in local.secrets : s.namespace])
 

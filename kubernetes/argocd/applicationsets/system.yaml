@@ -1,7 +1,10 @@
+# One "system-<name>" app per kubernetes/system/<name>/config.yaml. It renders
+# charts/app: the Namespace, the AppProject and the Application <name> that
+# deploys the real chart. These wrapper apps auto-sync; Application <name> doesn't.
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
-  name: onboarding
+  name: system
   namespace: argocd
   annotations:
     argocd.argoproj.io/sync-wave: "-1"
@@ -17,27 +20,29 @@ spec:
         revision: HEAD
         files:
           - path: kubernetes/system/*/config.yaml
-          - path: kubernetes/apps/*/config.yaml
   template:
     metadata:
-      name: 'onboarding-{{ .name }}'
+      name: 'system-{{ .name }}'
     spec:
       project: platform
       source:
         repoURL: https://github.com/kishoredurai/homelab.git
         targetRevision: HEAD
-        path: kubernetes/charts/onboarding
+        path: kubernetes/charts/app
         helm:
-          releaseName: 'onboarding-{{ .name }}'
+          releaseName: 'system-{{ .name }}'
           values: |
             name: {{ .name }}
             namespace: {{ .namespace }}
             createNamespace: {{ .createNamespace }}
             extraNamespaces: {{ .extraNamespaces | toJson }}
             clusterResources: {{ .clusterResources }}
-            sourceRepos:
-              - {{ .chart.repoURL }}
-              - https://github.com/kishoredurai/homelab.git
+            extraManifests: {{ .extraManifests }}
+            path: {{ .path.path }}
+            chart:
+              repoURL: {{ .chart.repoURL }}
+              name: {{ .chart.name }}
+              version: {{ .chart.version | quote }}
       destination:
         server: https://kubernetes.default.svc
         namespace: argocd

@@ -4,10 +4,10 @@ metadata:
   name: platform
   namespace: argocd
   annotations:
-    # Must exist before the onboarding ApplicationSet (wave -1) that uses it
+    # Must exist before the system/apps ApplicationSets (wave -1) whose apps use it
     argocd.argoproj.io/sync-wave: "-2"
 spec:
-  description: Platform resources managed by the onboarding ApplicationSet
+  description: Wrapper apps from the system/apps ApplicationSets (namespaces, projects, applications)
   sourceRepos:
     - https://github.com/kishoredurai/homelab.git
   destinations:

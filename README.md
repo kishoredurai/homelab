@@ -28,10 +28,10 @@ homelab/
     ├── argocd/
     │   ├── projects/                # platform AppProject
     │   └── applicationsets/
-    │       ├── onboarding.yaml      # per app: Namespace + AppProject (charts/onboarding)
-    │       └── apps.yaml            # per app: upstream chart + values (+ manifests)
+    │       ├── system.yaml          # per system/<name>: app system-<name>
+    │       └── apps.yaml            # per apps/<name>: app apps-<name>
     ├── charts/
-    │   └── onboarding/              # Helm chart: Namespace + AppProject
+    │   └── app/                     # Helm chart: Namespace + AppProject + Application <name>
     ├── system/                      # cluster tooling: traefik, cert-manager, ...
     └── apps/                        # user apps: vaultwarden, home-assistant, jellyfin, ...
         └── <app>/
@@ -48,12 +48,11 @@ ansible ──► passwordless sudo, connectivity checks, OS updates, host prep,
 k3s stack ──► k3s
 argocd stack ──► namespace, Argo CD via Helm (admin password hash from Bitwarden), root app
                                                             │
-                     root app (kubernetes/argocd) ◄─────────┘
+                     root app (kubernetes/argocd)  [auto-sync]
                           ├── AppProject "platform"
-                          ├── ApplicationSet "onboarding" ─► onboarding-<app> ─► Namespace + AppProject
-                          └── ApplicationSet "apps"       ─► <app>            ─► chart + values (+ manifests)
+                          ├── ApplicationSet "system" ─► system-<name> [auto-sync] ─► Namespace + AppProject + Application <name> [manual sync]
+                          └── ApplicationSet "apps"   ─► apps-<name>   [auto-sync] ─► Namespace + AppProject + Application <name> [manual sync]
 
-auth stack ──► Bitwarden Secrets Manager ──► Kubernetes Secrets in app namespaces
 ```
 
 ### Who deploys what
@@ -182,7 +181,7 @@ make apply            # host (Ansible) -> k3s -> argocd -> auth
 
 **Updates:** `make host` runs a full `apt dist-upgrade`; between runs, unattended-upgrades installs security updates. If an update needs a reboot, Ansible says so; set `base_reboot_if_required: true` to reboot automatically.
 
-The secrets wait for their namespaces (`kubectl wait --for=create`, 15 min timeout), which Argo CD's onboarding apps create. Re-run `make apply-auth` whenever a secret changes in Bitwarden.
+The secrets wait for their namespaces (`kubectl wait --for=create`, 15 min timeout), which Argo CD's `system-*`/`apps-*` wrapper apps create. Re-run `make apply-auth` whenever a secret changes in Bitwarden.
 
 | Command | Does |
 |---|---|
@@ -228,8 +227,8 @@ All in the Secrets Manager project `homelab`, referenced by secret ID:
 2. Create `values.yaml` next to it.
 3. If it needs secrets, add them to the Bitwarden project and an entry in `infrastructure/auth/terraform.tfvars` under `app_secrets`.
 4. Commit and push, then `make apply-auth` if secrets were added.
+5. In Argo CD, **Sync** the new Application `<name>` (only the root app and the `system-*`/`apps-*` wrappers auto-sync).
 
-On first sync the app may briefly show "project not found" until its AppProject exists; it resolves on the next reconcile.
 
 ## Apps
 

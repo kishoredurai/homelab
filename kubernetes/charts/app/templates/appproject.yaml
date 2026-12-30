@@ -4,11 +4,14 @@ metadata:
   name: {{ .Values.name }}
   namespace: argocd
   labels:
-    {{- include "onboarding.labels" . | nindent 4 }}
+    {{- include "app.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
 spec:
   description: Project for {{ .Values.name }}
   sourceRepos:
-    {{- required "sourceRepos is required" .Values.sourceRepos | toYaml | nindent 4 }}
+    - {{ required "chart.repoURL is required" .Values.chart.repoURL }}
+    - {{ .Values.gitRepo }}
   destinations:
     {{- range prepend .Values.extraNamespaces .Values.namespace }}
     - server: https://kubernetes.default.svc
