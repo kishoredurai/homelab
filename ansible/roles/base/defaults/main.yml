@@ -5,6 +5,7 @@ base_packages:
   - nfs-common
   - jq
   - unattended-upgrades
+  - smartmontools
 
 base_reboot_if_required: false
 
@@ -17,6 +18,14 @@ base_media_folders:
   - photos
   - movies
   - files
+
+# USB devices needing kernel quirks, as vendor:product:flags. Realtek RTL9210 NVMe
+# enclosures hang under sustained writes in UAS mode and with link power management:
+#   usb-storage "u" = don't use UAS, usbcore "k" = no link power management
+base_usb_storage_quirks:
+  - 0bda:9210:u
+base_usbcore_quirks:
+  - 0bda:9210:k
 
 # Other disks to mount, e.g. [{ uuid: "...", fstype: exfat, path: /mnt/usb, opts: "ro,nofail" }]
 base_extra_disks: []

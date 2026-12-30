@@ -68,6 +68,20 @@
     - { name: fs.inotify.max_user_watches, value: "524288" }
     - { name: fs.inotify.max_user_instances, value: "512" }
 
+# Kernel command line, so it applies whether the drivers are built in or modules
+- name: USB quirks on the kernel command line
+  ansible.builtin.copy:
+    dest: /etc/default/grub.d/90-homelab-usb.cfg
+    content: |
+      GRUB_CMDLINE_LINUX_DEFAULT="$GRUB_CMDLINE_LINUX_DEFAULT {{ base_usb_cmdline }}"
+    mode: "0644"
+  vars:
+    base_usb_cmdline: >-
+      usb-storage.quirks={{ base_usb_storage_quirks | join(',') }}
+      usbcore.quirks={{ base_usbcore_quirks | join(',') }}
+  when: base_usb_storage_quirks | length > 0 or base_usbcore_quirks | length > 0
+  notify: Update grub
+
 - name: Look up the SSH user's uid/gid
   ansible.builtin.getent:
     database: passwd
