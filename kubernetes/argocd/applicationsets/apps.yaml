@@ -4,6 +4,9 @@ metadata:
   name: apps
   namespace: argocd
 spec:
+  # Deleting a generated app never deletes what it deployed (volumes, namespaces)
+  syncPolicy:
+    preserveResourcesOnDeletion: true
   goTemplate: true
   goTemplateOptions: ["missingkey=error"]
   generators:
