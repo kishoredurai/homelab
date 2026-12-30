@@ -12,3 +12,9 @@ variable "app_secrets" {
   }))
   default = {}
 }
+
+variable "bws_access_token" {
+  description = "Bitwarden machine-account token for External Secrets Operator. Set via BWS_ACCESS_TOKEN in .env."
+  type        = string
+  sensitive   = true
+}

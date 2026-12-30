@@ -5,6 +5,7 @@ SHELL := /bin/bash
 TF_VAR_server_ip    := $(SSH_HOST)
 TF_VAR_ssh_user     := $(SSH_USER)
 TF_VAR_ssh_password := $(SSH_PASSWORD)
+TF_VAR_bws_access_token := $(BWS_ACCESS_TOKEN)
 export
 
 TOFU        := tofu

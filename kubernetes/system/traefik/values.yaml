@@ -23,6 +23,10 @@ ports:
           permanent: true
   websecure:
     hostPort: 443
+    # Large uploads (Immich videos) take longer than Traefik's 60s default
+    transport:
+      respondingTimeouts:
+        readTimeout: 600s
 
 ingressClass:
   enabled: true

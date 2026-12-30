@@ -1,0 +1,10 @@
+name: immich
+namespace: immich
+createNamespace: true
+extraNamespaces: []
+clusterResources: true
+extraManifests: true
+chart:
+  repoURL: ghcr.io/immich-app/immich-charts
+  name: immich
+  version: 0.14.0

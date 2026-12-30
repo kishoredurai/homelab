@@ -26,7 +26,7 @@ resource "local_sensitive_file" "kubeconfig" {
 
 # Namespaces are created by Argo CD (charts/app), not OpenTofu
 resource "terraform_data" "namespace" {
-  for_each = toset([for s in local.secrets : s.namespace])
+  for_each = toset(concat([for s in local.secrets : s.namespace], ["external-secrets"]))
 
   triggers_replace = [each.key]
 
@@ -45,6 +45,20 @@ resource "kubernetes_secret_v1" "this" {
   }
 
   data = { for k, id in each.value.data : k => module.bitwarden.values[id] }
+
+  depends_on = [terraform_data.namespace]
+}
+
+# Machine-account token for External Secrets Operator (ClusterSecretStore "bitwarden").
+# The only secret ESO can't fetch itself.
+resource "kubernetes_secret_v1" "bitwarden_access_token" {
+  metadata {
+    name      = "bitwarden-access-token"
+    namespace = "external-secrets"
+    labels    = { "app.kubernetes.io/managed-by" = "opentofu" }
+  }
+
+  data = { token = var.bws_access_token }
 
   depends_on = [terraform_data.namespace]
 }

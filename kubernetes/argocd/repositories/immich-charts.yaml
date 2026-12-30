@@ -1,0 +1,13 @@
+# Public OCI Helm registry for the official Immich chart (no credentials)
+apiVersion: v1
+kind: Secret
+metadata:
+  name: repo-immich-charts
+  namespace: argocd
+  labels:
+    argocd.argoproj.io/secret-type: repository
+stringData:
+  name: immich-charts
+  type: helm
+  url: ghcr.io/immich-app/immich-charts
+  enableOCI: "true"

@@ -1,0 +1,3 @@
+# Bitwarden Secrets Manager needs the SDK server (HTTPS, cert from manifests/sdk-server-tls.yaml)
+bitwarden-sdk-server:
+  enabled: true

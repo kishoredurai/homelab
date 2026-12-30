@@ -1,0 +1,10 @@
+name: immich-postgres
+namespace: immich
+createNamespace: false
+extraNamespaces: []
+clusterResources: false
+extraManifests: true
+chart:
+  repoURL: https://bjw-s-labs.github.io/helm-charts
+  name: app-template
+  version: 5.4.0

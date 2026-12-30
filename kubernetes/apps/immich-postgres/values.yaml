@@ -1,0 +1,47 @@
+controllers:
+  postgres:
+    strategy: Recreate
+    containers:
+      app:
+        # Immich's Postgres with the vectorchord extension (matches Immich's docker-compose)
+        image:
+          repository: ghcr.io/immich-app/postgres
+          tag: 19-vectorchord1.5.0
+        env:
+          POSTGRES_USER: immich
+          POSTGRES_DB: immich
+          POSTGRES_INITDB_ARGS: --data-checksums
+          POSTGRES_PASSWORD:
+            valueFrom:
+              secretKeyRef:
+                name: immich-db
+                key: password
+        resources:
+          requests:
+            cpu: 50m
+            memory: 256Mi
+          limits:
+            memory: 1Gi
+
+service:
+  postgres:
+    controller: postgres
+    ports:
+      postgres:
+        port: 5432
+
+persistence:
+  # PGDATA is /var/lib/postgresql/19/docker in this image; mount its parent
+  data:
+    type: persistentVolumeClaim
+    accessMode: ReadWriteOnce
+    size: 10Gi
+    retain: true
+    globalMounts:
+      - path: /var/lib/postgresql
+  shm:
+    type: emptyDir
+    medium: Memory
+    sizeLimit: 128Mi
+    globalMounts:
+      - path: /dev/shm

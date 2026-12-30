@@ -2,7 +2,7 @@
 
 Creates Kubernetes Secrets from Bitwarden Secrets Manager (via `modules/bitwarden`, by secret ID). Each Secret waits for its namespace (created by Argo CD).
 
-Built in: `porkbun-api-credentials` in `cert-manager` (Porkbun API key + secret key, IDs in `main.tf`). Extra secrets come from `app_secrets`:
+Built in: `porkbun-api-credentials` in `cert-manager` (Porkbun API key + secret key, IDs in `main.tf`) and `bitwarden-access-token` in `external-secrets` (from `BWS_ACCESS_TOKEN`; the token External Secrets uses). New app secrets should use an `ExternalSecret` in the app's `manifests/` instead. Legacy extra secrets come from `app_secrets`:
 
 ```hcl
 app_secrets = {

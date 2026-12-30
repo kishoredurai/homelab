@@ -64,7 +64,7 @@ argocd stack ──► namespace, Argo CD via Helm (admin password hash from Bit
 | Argo CD + root app | OpenTofu (`infrastructure/argocd` → `modules/argocd`, Helm provider) |
 | Traefik (ingress, the only entry point), cert-manager | Argo CD (`kubernetes/system/`) |
 | Apps | Argo CD (`kubernetes/apps/`) |
-| Secrets | OpenTofu (`infrastructure/auth`), values from Bitwarden |
+| Secrets | External Secrets Operator (`kubernetes/system/external-secrets`) from Bitwarden Secrets Manager; OpenTofu (`infrastructure/auth`) only for its bootstrap token and older secrets |
 
 k3s's built-in Traefik and ServiceLB are disabled. Traefik is deployed by Argo CD as a DaemonSet that binds ports 80/443 directly on the server (hostPort). No LoadBalancer Services are used.
 
@@ -84,6 +84,7 @@ laptop/phone ──DNS──► *.home.kshlab.xyz = 192.168.1.34 (server)
 | Home Assistant | https://ha.home.kshlab.xyz |
 | Jellyfin | https://jellyfin.home.kshlab.xyz |
 | qBittorrent | https://qbittorrent.home.kshlab.xyz |
+| Immich (photos) | https://photos.home.kshlab.xyz |
 
 Replace `home.kshlab.xyz` with your domain in `infrastructure/k3s/terraform.tfvars` (`domain`) and in the app `values.yaml` files.
 

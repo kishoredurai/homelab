@@ -1,0 +1,50 @@
+controllers:
+  main:
+    containers:
+      main:
+        image:
+          tag: v4.0.1
+
+immich:
+  persistence:
+    # PersistentVolume on /mnt/backup/photos (manifests/library-volume.yaml)
+    library:
+      existingClaim: immich-library
+
+valkey:
+  enabled: true
+
+server:
+  controllers:
+    main:
+      containers:
+        main:
+          env:
+            DB_HOSTNAME: immich-postgres
+            DB_USERNAME: immich
+            DB_DATABASE_NAME: immich
+            DB_PASSWORD:
+              valueFrom:
+                secretKeyRef:
+                  name: immich-db
+                  key: password
+  ingress:
+    main:
+      enabled: true
+      className: traefik
+      annotations:
+        nginx.ingress.kubernetes.io/proxy-body-size: null
+      hosts:
+        - host: photos.home.kshlab.xyz
+          paths:
+            - path: /
+              service:
+                identifier: main
+
+machine-learning:
+  # Keep downloaded models across restarts
+  persistence:
+    cache:
+      type: persistentVolumeClaim
+      accessMode: ReadWriteOnce
+      size: 10Gi
