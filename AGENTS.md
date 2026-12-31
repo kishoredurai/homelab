@@ -10,7 +10,7 @@ Ansible configures the host (updates, firewall); OpenTofu installs k3s and syncs
 ## Layout
 
 - `Makefile` - single entry point (`make help`): `make apply` = Ansible -> k3s -> argocd -> auth stacks; loads env from `.env`
-- `ansible/` - host config: roles `access` (passwordless sudo; the server has password-only SSH, no keys), `preflight` (read-only network checks), `base` (OS upgrade, unattended-upgrades, DNS stub, sysctls, media disk), `firewall` (ufw). Values in `inventory/hosts.yml` + `inventory/group_vars/homelab.yml`. No static IP config: the server's address is a DHCP reservation on the router
+- `ansible/` - host config: roles `access` (passwordless sudo; the server has password-only SSH, no keys), `preflight` (read-only network checks), `base` (OS upgrade, unattended-upgrades, DNS stub, sysctls, media disk), `firewall` (ufw), `beszel_agent` (monitoring, S.M.A.R.T.), `health` (smartd self-tests; storage check timer whose failure Beszel alerts on). Values in `inventory/hosts.yml` + `inventory/group_vars/homelab.yml`. No static IP config: the server's address is a DHCP reservation on the router
 - `infrastructure/k3s/` - OpenTofu stack: k3s only. State `gs://kshlab-tfstate/homelab/k3s/`
 - `infrastructure/argocd/` - OpenTofu stack: module `argocd` (namespace, chart, root app). The admin password hash comes from a `bitwarden_secret` data block in `data.tf` (org/project/secret IDs hardcoded). State `homelab/argocd/`
 - `infrastructure/auth/` - OpenTofu stack (minimal): Bitwarden Secrets Manager -> Kubernetes Secrets in app namespaces. Reads k3s outputs via `terraform_remote_state`. State `homelab/auth/`, values `terraform.tfvars`
@@ -37,7 +37,7 @@ Sync policy: only `root` and the `system-*`/`apps-*` wrapper apps auto-sync. The
 - Run everything through the `Makefile`. Reusable OpenTofu code goes in `infrastructure/modules/`; a new stack needs its own `backend "gcs"` prefix `homelab/<stack>` and an entry in `STACKS`.
 - Commit each stack's `.terraform.lock.hcl`. After changing a provider version constraint, run `make lock` (records hashes for macOS and Linux).
 - Child modules declare `required_providers` without versions; pin versions only in each stack's `versions.tf`.
-- Ansible: prefix role variables with the role name (`access_*`, `preflight_*`, `base_*`, `firewall_*`); keep `ansible-lint` passing at the production profile.
+- Ansible: prefix role variables with the role name (`access_*`, `preflight_*`, `base_*`, `firewall_*`, `beszel_agent_*`, `health_*`); keep `ansible-lint` passing at the production profile.
 - Firewall: open only what's needed. A new port goes in `firewall_rules` (role default) or `firewall_extra_rules` (group_vars), scoped to the LAN unless it must be public. Never remove the SSH rule.
 - Namespaces belong to Argo CD (`charts/app`, via the `system-*`/`apps-*` wrapper apps). Don't create them in OpenTofu.
 - cert-manager and apps are deployed by Argo CD from `kubernetes/`, not by OpenTofu. k3s's built-in Traefik and ServiceLB are disabled; Traefik (Argo CD, hostPort 80/443) is the only entry point. Don't add LoadBalancer Services, MetalLB or another ingress controller without asking.

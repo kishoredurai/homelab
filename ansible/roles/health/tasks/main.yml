@@ -1,0 +1,58 @@
+- name: Install smartmontools
+  ansible.builtin.apt:
+    name: smartmontools
+    state: present
+
+- name: Configure smartd self-tests
+  ansible.builtin.template:
+    src: smartd.conf.j2
+    dest: /etc/smartd.conf
+    mode: "0644"
+  notify: Restart smartd
+
+- name: Storage check script
+  ansible.builtin.template:
+    src: storage-check.sh.j2
+    dest: /usr/local/sbin/homelab-storage-check
+    mode: "0755"
+
+- name: Storage check service
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/homelab-storage-check.service
+    content: |
+      [Unit]
+      Description=Check the data disk is mounted, writable and error-free
+
+      [Service]
+      Type=oneshot
+      ExecStart=/usr/local/sbin/homelab-storage-check
+    mode: "0644"
+  notify: Reload systemd for health checks
+
+- name: Storage check timer
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/homelab-storage-check.timer
+    content: |
+      [Unit]
+      Description=Run homelab-storage-check
+
+      [Timer]
+      OnBootSec=3min
+      OnUnitActiveSec={{ health_storage_interval }}
+      Persistent=true
+
+      [Install]
+      WantedBy=timers.target
+    mode: "0644"
+  notify: Reload systemd for health checks
+
+- name: Apply systemd changes before enabling the timer
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable the storage check timer
+  ansible.builtin.systemd_service:
+    name: homelab-storage-check.timer
+    enabled: true
+    state: started
+  # In --check mode the unit file isn't written yet
+  ignore_errors: "{{ ansible_check_mode }}"

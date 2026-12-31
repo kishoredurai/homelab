@@ -1,6 +1,6 @@
 # jellyfin
 
-`https://jellyfin.home.kshlab.xyz`. Reads the data disk (`/mnt/backup`, ext4) read-only at `/media`; the movie library is `/media/movies`.
+`https://jellyfin.home.kshlab.xyz`. Mounts only `/mnt/backup/movies` (read-only) at `/media`, so Immich's `photos/` and `files/` are never scanned. The Movies library path is `/media`.
 
 Add media from your Mac (SSH password login):
 
@@ -8,6 +8,6 @@ Add media from your Mac (SSH password login):
 rsync -avP "Inception (2010)" <SSH_USER>@<SSH_HOST>:/mnt/backup/movies/
 ```
 
-Layout: `movies/<Title> (<Year>)/<Title> (<Year>).mkv`.
+Layout: `<Title> (<Year>)/<Title> (<Year>).mkv` inside `movies/`.
 
 Pending: Intel Quick Sync (`/dev/dri`).

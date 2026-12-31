@@ -14,4 +14,4 @@ BESZEL_TOKEN=<token>
 make host ARGS="--tags beszel"
 ```
 
-Reports disk usage for the data disk `/mnt/backup` too (`beszel_agent_extra_filesystems`, comma-separated).
+Reads S.M.A.R.T. for all disks and runs ICMP network monitors via a systemd drop-in (`CAP_SYS_RAWIO`/`CAP_SYS_ADMIN`/`CAP_NET_RAW`, group `disk`) and a udev rule making NVMe controllers group `disk`, including the USB NVMe (`smartctl -d sntrealtek`, auto-detected). Reports disk usage for the data disk `/mnt/backup` too (`beszel_agent_extra_filesystems`, comma-separated).

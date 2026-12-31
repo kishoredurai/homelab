@@ -31,6 +31,34 @@
     beszel_agent_arch: "{{ beszel_agent_arch_map[ansible_facts['architecture']] }}"
   notify: Restart beszel-agent
 
+- name: Drop-in directory for the agent service
+  ansible.builtin.file:
+    path: /etc/systemd/system/beszel-agent.service.d
+    state: directory
+    mode: "0755"
+
+# smartctl needs RAWIO (SATA) / SYS_ADMIN (NVMe) plus read access to the
+# device files, which belong to group disk; NET_RAW is for ICMP network monitors
+- name: S.M.A.R.T. and ICMP access for the agent
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/beszel-agent.service.d/smart.conf
+    content: |
+      [Service]
+      SupplementaryGroups=disk
+      AmbientCapabilities=CAP_SYS_RAWIO CAP_SYS_ADMIN CAP_NET_RAW
+      CapabilityBoundingSet=CAP_SYS_RAWIO CAP_SYS_ADMIN CAP_NET_RAW
+    mode: "0644"
+  notify: Restart beszel-agent
+
+# NVMe controller devices (/dev/nvme0) are root-only by default
+- name: NVMe controllers readable by group disk
+  ansible.builtin.copy:
+    dest: /etc/udev/rules.d/60-nvme-disk-group.rules
+    content: |
+      SUBSYSTEM=="nvme", KERNEL=="nvme[0-9]*", GROUP="disk", MODE="0660"
+    mode: "0644"
+  notify: Apply udev rules
+
 - name: Start beszel-agent
   ansible.builtin.systemd_service:
     name: beszel-agent

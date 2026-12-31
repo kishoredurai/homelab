@@ -1,4 +1,9 @@
+- name: Apply udev rules
+  ansible.builtin.shell: udevadm control --reload && udevadm trigger --subsystem-match=nvme --action=change
+  changed_when: true
+
 - name: Restart beszel-agent
   ansible.builtin.systemd_service:
     name: beszel-agent
     state: restarted
+    daemon_reload: true

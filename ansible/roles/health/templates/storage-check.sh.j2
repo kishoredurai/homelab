@@ -1,0 +1,21 @@
+#!/bin/bash
+# Managed by Ansible (roles/health). Exit 1 marks homelab-storage-check.service failed.
+set -u
+mp={{ health_storage_mount_point }}
+fail() { echo "FAIL: $*"; exit 1; }
+
+findmnt -n "$mp" >/dev/null || fail "$mp is not mounted"
+opts=$(findmnt -no OPTIONS "$mp")
+case ",$opts," in
+  *,ro,*|*emergency_ro*) fail "$mp is read-only ($opts)" ;;
+esac
+
+probe="$mp/.healthcheck"
+{ date +%s > "$probe" && sync -f "$probe" && rm -f "$probe"; } 2>/dev/null || fail "write test on $mp failed"
+
+src=$(findmnt -no SOURCE "$mp")
+disk=$(lsblk -no PKNAME "$src" | head -1)
+if journalctl -k --since "-15 min" -o cat | grep -qE "I/O error, dev ${disk}|EXT4-fs (error|warning) \(device $(basename "$src")"; then
+  fail "kernel reported I/O errors for $disk in the last 15 minutes"
+fi
+echo "OK: $mp ($src) mounted read-write and writable"

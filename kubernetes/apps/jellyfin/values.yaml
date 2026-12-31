@@ -3,11 +3,11 @@ persistence:
     enabled: true
     type: pvc
     size: 5Gi
-  # Data disk (ext4, label backup); library: /media/movies
+  # Only the movies folder of the data disk (photos/ and files/ stay invisible); library: /media
   media:
     enabled: true
     type: hostPath
-    hostPath: /mnt/backup
+    hostPath: /mnt/backup/movies
   cache:
     enabled: true
     type: pvc

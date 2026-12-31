@@ -1,0 +1,8 @@
+# Storage check: unit fails (-> Beszel "systemd failed" alert) when the mount is
+# missing, read-only, not writable, or the kernel logged I/O errors for its disk
+health_storage_mount_point: /mnt/backup
+health_storage_interval: 5min
+
+# smartd self-tests: short daily 02:00, long Sundays 03:00; temperature warnings
+health_smartd_schedule: "(S/../.././02|L/../../7/03)"
+health_smartd_temperature: "4,60,70"
