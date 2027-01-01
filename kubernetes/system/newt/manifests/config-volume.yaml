@@ -1,11 +1,11 @@
-# Keeps Newt's saved config (incl. generated keys) across restarts
+# Keeps Newt's saved config (incl. generated keys) across restarts.
+# No sync wave: local-path binds only once a pod uses the claim, so it must be
+# applied together with the Deployment (an earlier wave would wait forever).
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: newt-config
   namespace: newt
-  annotations:
-    argocd.argoproj.io/sync-wave: "-1"
 spec:
   accessModes:
     - ReadWriteOnce

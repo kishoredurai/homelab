@@ -46,6 +46,7 @@ Sync policy: only `root` and the `system-*`/`apps-*` wrapper apps auto-sync. The
 - **Verify chart values keys** against the chart's actual `values.yaml` before adding them.
 - Every `config.yaml` must define all fields (`name`, `namespace`, `createNamespace`, `extraNamespaces`, `clusterResources`, `extraManifests`, `chart.repoURL`, `chart.name`, `chart.version`); the ApplicationSets use `missingkey=error`. Set `createNamespace: false` when another app owns the namespace, and list any other namespaces the chart writes to in `extraNamespaces`.
 - Resources in `manifests/` that depend on CRDs from the same app need `argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true`.
+- Don't put PersistentVolumeClaims in an earlier sync wave than the pod using them: local-path binds on first consumer, so Argo CD would wait forever for the claim to become healthy.
 - Don't point the Bitwarden provider at the in-cluster Vaultwarden; bootstrap secrets must live outside the cluster.
 - The git repo URL `https://github.com/kishoredurai/homelab.git` is hardcoded in `kubernetes/argocd/`; update all occurrences together.
 
