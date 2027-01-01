@@ -1,0 +1,10 @@
+name: newt
+namespace: newt
+createNamespace: true
+extraNamespaces: []
+clusterResources: false
+extraManifests: true
+chart:
+  repoURL: https://charts.fossorial.io
+  name: newt
+  version: 1.8.0

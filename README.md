@@ -113,9 +113,9 @@ The router doesn't forward any of these from the internet, so "any" means LAN in
 
 Adding a new app's hostname: enable the chart's Ingress with `ingressClassName: traefik` and host `<app>.home.kshlab.xyz`, no TLS block needed.
 
-### Remote access
+### Remote access (Pangolin)
 
-Not set up yet; services are reachable from the LAN only. Tailscale (server as a subnet router) is the planned option.
+[Newt](kubernetes/system/newt/) runs in the cluster and keeps an outbound tunnel to **Pangolin Cloud**. Install the Pangolin client on a phone or laptop: with a private resource for `192.168.1.34`, the same `https://*.home.kshlab.xyz` URLs (and the Immich/Jellyfin apps, SSH, `kubectl`) work from anywhere, nothing exposed publicly, no router ports. Setup steps are in the [newt README](kubernetes/system/newt/).
 
 ### Non-HTTP services
 
