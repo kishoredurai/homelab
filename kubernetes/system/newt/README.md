@@ -2,6 +2,8 @@
 
 [Pangolin](https://pangolin.net) site connector. Opens an outbound tunnel from the cluster to Pangolin Cloud (`https://app.pangolin.net`), so Pangolin clients on your phone/laptop reach the homelab from anywhere. No inbound ports.
 
+Config: saved to `/var/lib/newt/config.json` on the `newt-config` volume (`manifests/config-volume.yaml`).
+
 Credentials: Secret `newt-credentials` (`PANGOLIN_ENDPOINT`, `NEWT_ID`, `NEWT_SECRET`), built by `manifests/external-secret.yaml` from the Bitwarden secrets `pangolin-newt-id` and `pangolin-newt-secret`.
 
 In Pangolin Cloud:

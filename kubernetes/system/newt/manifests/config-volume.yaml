@@ -1,0 +1,14 @@
+# Keeps Newt's saved config (incl. generated keys) across restarts
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: newt-config
+  namespace: newt
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 64Mi

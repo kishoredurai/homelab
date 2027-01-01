@@ -13,3 +13,9 @@ newtInstances:
       createSecret: false
     # Pangolin clients can reach private resources through this site by default
     # (ACCEPT_CLIENTS was removed in Newt 1.7.0; only disableClients turns it off)
+    # Writable config (CONFIG_FILE=/var/lib/newt/config.json); the root filesystem
+    # is read-only, so Newt can't save to $HOME/.config
+    configPersistence:
+      enabled: true
+      type: persistentVolumeClaim
+      existingClaim: newt-config
